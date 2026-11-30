@@ -1,0 +1,242 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Deploy to Production (HestiaCP + PM2, user obweb)
+#
+# Builds the Vike frontend (website/) and the Strapi backend (website-backend/)
+# on GitHub, ships one archive over SSH and reloads both apps in obweb's own
+# PM2 daemon. App configuration lives only on the server:
+#   nodeapp/.env       WEB_PORT / API_PORT
+#   nodeapp/web/.env   VITE_* (fetched here for the build, read at runtime)
+#   nodeapp/api/.env   Strapi secrets + MySQL (fetched here for the admin build)
+#
+# Required GitHub Secrets (same server/credentials as the ODORBN website):
+#   DEPLOY_SSH_KEY   private key whose public half is in root's authorized_keys
+#   DEPLOY_HOST      srv1.odorbn.gov.ng
+#   DEPLOY_PORT      22
+#   DEPLOY_USER      root
+#   DEPLOY_PATH      /home/obweb/web/drobinnaawiaka.com/nodeapp
+#
+# First time: run "Setup Production Server" (setup-server.yml) once.
+# ─────────────────────────────────────────────────────────────────────────────
+name: Deploy to Production
+
+on:
+  push:
+    branches: [production]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+
+    steps:
+      # ── Checkout ──
+      - uses: actions/checkout@v4
+
+      # ── Node + pnpm ──
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # ── Setup SSH ──
+      - name: Setup SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p $DEPLOY_PORT $DEPLOY_HOST >> ~/.ssh/known_hosts 2>/dev/null
+
+      # ── Fetch Server .env files ──
+      - name: Fetch server .env files
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          SCP="scp -i $HOME/.ssh/deploy_key -P $DEPLOY_PORT"
+          $SCP ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/web/.env website/.env.server \
+            || { echo "::error::web/.env missing on the server — run the Setup Production Server workflow first"; exit 1; }
+          $SCP ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/api/.env website-backend/.env.server \
+            || { echo "::error::api/.env missing on the server — run the Setup Production Server workflow first"; exit 1; }
+
+      # ── Frontend: Vike client + bundled express server ──
+      - name: Install frontend dependencies
+        working-directory: website
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build frontend
+        working-directory: website
+        run: |
+          # VITE_* are baked into the client bundle at build time
+          set -a; . ./.env.server; set +a
+          rm -f .env .env.server
+          pnpm build:all
+        env:
+          NODE_ENV: production
+
+      # ── Backend: Strapi admin + compiled TypeScript (dist/) ──
+      - name: Install backend dependencies
+        working-directory: website-backend
+        run: npm ci
+
+      - name: Build Strapi
+        working-directory: website-backend
+        run: |
+          set -a; . ./.env.server; set +a
+          rm -f .env.server
+          npm run build
+        env:
+          NODE_ENV: production
+
+      # ── Package ──
+      - name: Create deployment archive
+        run: |
+          set -e
+          mkdir -p .deploy/web .deploy/api .deploy/deploy/nginx
+
+          # Web — built client + server bundle; deps installed on the server
+          cp -r website/dist                .deploy/web/
+          cp -r website/public              .deploy/web/
+          cp    website/server.js           .deploy/web/
+          cp    website/package.json website/package-lock.json .deploy/web/
+          # Vike loads a vite config at runtime: the minimal production one
+          cp    website/vite.config.production.js .deploy/web/vite.config.js
+
+          # API — the built Strapi project without dev/local state
+          tar -C website-backend \
+            --exclude='./node_modules' --exclude='./.env' --exclude='./.env.*' \
+            --exclude='./.tmp' --exclude='./.cache' --exclude='./.strapi' \
+            --exclude='./public/uploads' --exclude='./database/*.db*' \
+            -cf - . | tar -C .deploy/api -xf -
+
+          # PM2 ecosystem + nginx templates
+          cp ecosystem.config.cjs .deploy/
+          cp deploy/nginx/*.tpl deploy/nginx/*.stpl .deploy/deploy/nginx/
+
+          tar -czf deploy.tar.gz -C .deploy .
+          ls -lh deploy.tar.gz
+
+      # ── Transfer + Deploy ──
+      - name: Transfer and deploy on server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          SSH_CMD="ssh -i $HOME/.ssh/deploy_key -p $DEPLOY_PORT ${DEPLOY_USER}@${DEPLOY_HOST}"
+
+          # Upload archive
+          $SSH_CMD "rm -rf /tmp/drobinnaawiaka-deploy && mkdir -p /tmp/drobinnaawiaka-deploy"
+          scp -i ~/.ssh/deploy_key -P $DEPLOY_PORT deploy.tar.gz ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/drobinnaawiaka-deploy/
+
+          # Run full deploy script as a single shell invocation
+          $SSH_CMD bash -s -- "$DEPLOY_PATH" <<'DEPLOY_SCRIPT'
+          set -e
+
+          APP_DIR="$1"
+          APP_USER="obweb"
+          DOMAIN="drobinnaawiaka.com"
+          STAGE="/tmp/drobinnaawiaka-deploy/stage"
+          RUN_AS="su - ${APP_USER} -s /bin/bash -c"
+
+          echo "==> Verifying node/npm/pm2 available..."
+          /usr/local/bin/node -v && /usr/local/bin/npm -v && /usr/local/bin/pm2 -v
+
+          [ -f "$APP_DIR/api/.env" ] && [ -f "$APP_DIR/web/.env" ] \
+            || { echo "ERROR: run the Setup Production Server workflow first" >&2; exit 1; }
+
+          echo "==> Extracting deployment archive..."
+          mkdir -p "$STAGE"
+          tar -xzf /tmp/drobinnaawiaka-deploy/deploy.tar.gz -C "$STAGE"
+
+          # Sync with --delete so files removed from the repo (old build chunks,
+          # deleted content types) do not linger. Server-only state is protected:
+          # .env files, node_modules and Strapi's media uploads.
+          echo "==> Syncing files..."
+          rsync -a --delete \
+            --exclude='/.env' --exclude='/node_modules' \
+            "$STAGE/web/" "$APP_DIR/web/"
+          rsync -a --delete \
+            --exclude='/.env' --exclude='/node_modules' --exclude='/public/uploads' \
+            "$STAGE/api/" "$APP_DIR/api/"
+          cp "$STAGE/ecosystem.config.cjs" "$APP_DIR/"
+          mkdir -p "$APP_DIR/deploy/nginx" "$APP_DIR/api/public/uploads"
+          cp "$STAGE"/deploy/nginx/* "$APP_DIR/deploy/nginx/"
+          rm -rf /tmp/drobinnaawiaka-deploy
+
+          chown -R "${APP_USER}:${APP_USER}" "$APP_DIR"
+
+          # ── Read ports from .env ──
+          WEB_PORT=$(grep -E '^WEB_PORT=' "$APP_DIR/.env" | cut -d= -f2 | tr -d '[:space:]"'"'")
+          API_PORT=$(grep -E '^API_PORT=' "$APP_DIR/.env" | cut -d= -f2 | tr -d '[:space:]"'"'")
+          WEB_PORT="${WEB_PORT:-4100}"
+          API_PORT="${API_PORT:-1337}"
+          echo "    Using ports: WEB=${WEB_PORT} API=${API_PORT}"
+
+          # ── Always install nginx templates and rebuild the domain config ──
+          TPLS_SRC="$APP_DIR/deploy/nginx"
+          TPLS_DST="/usr/local/hestia/data/templates/web/nginx/php-fpm"
+          HESTIA_BIN="/usr/local/hestia/bin"
+          echo "==> Updating nginx templates for HestiaCP..."
+          mkdir -p "$TPLS_DST"
+          for tpl in drobinnaawiaka.tpl drobinnaawiaka.stpl; do
+            sed -e "s/127\.0\.0\.1:4100/127.0.0.1:${WEB_PORT}/g" \
+                -e "s/127\.0\.0\.1:1337/127.0.0.1:${API_PORT}/g" \
+                "$TPLS_SRC/$tpl" > "$TPLS_DST/$tpl"
+            chmod 644 "$TPLS_DST/$tpl"
+          done
+          "$HESTIA_BIN/v-change-web-domain-tpl" "${APP_USER}" "${DOMAIN}" "drobinnaawiaka" no
+          "$HESTIA_BIN/v-rebuild-web-domain" "${APP_USER}" "${DOMAIN}" no
+          echo "==> Validating and reloading nginx..."
+          nginx -t
+          systemctl reload nginx
+
+          echo "==> Installing production dependencies (as ${APP_USER})..."
+          $RUN_AS "cd '$APP_DIR/web' && /usr/local/bin/npm install --omit=dev --no-audit --no-fund"
+          $RUN_AS "cd '$APP_DIR/api' && /usr/local/bin/npm install --omit=dev --no-audit --no-fund"
+
+          # Ensure the app user's PM2 home exists (pm2-obweb systemd unit uses it)
+          APP_USER_HOME=$(getent passwd "${APP_USER}" | cut -d: -f6)
+          mkdir -p "${APP_USER_HOME}/.pm2/"{logs,pids,modules}
+          chown -R "${APP_USER}:${APP_USER}" "${APP_USER_HOME}/.pm2"
+
+          echo "==> Reloading PM2 processes as ${APP_USER}..."
+          $RUN_AS "cd '$APP_DIR' && /usr/local/bin/pm2 startOrReload ecosystem.config.cjs --update-env && /usr/local/bin/pm2 save"
+
+          echo "==> Health check..."
+          ok=1
+          for i in $(seq 1 30); do
+            curl -fs -o /dev/null --max-time 5 "http://127.0.0.1:${WEB_PORT}/" && break
+            [ $i -eq 30 ] && { echo "ERROR: web not answering on :${WEB_PORT}" >&2; ok=0; }
+            sleep 2
+          done
+          for i in $(seq 1 60); do
+            curl -s -o /dev/null --max-time 5 "http://127.0.0.1:${API_PORT}/_health" && break
+            [ $i -eq 60 ] && { echo "ERROR: Strapi not answering on :${API_PORT}" >&2; ok=0; }
+            sleep 2
+          done
+          if [ $ok -ne 1 ]; then
+            $RUN_AS "/usr/local/bin/pm2 logs --nostream --lines 60" || true
+            exit 1
+          fi
+
+          echo "==> Deployment complete! https://${DOMAIN} (web :${WEB_PORT}) and https://api.${DOMAIN} (Strapi :${API_PORT})"
+          DEPLOY_SCRIPT
+
+          rm -f ~/.ssh/deploy_key

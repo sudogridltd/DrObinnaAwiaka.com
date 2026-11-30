@@ -29,6 +29,7 @@ const config: Core.Config.Middlewares = [
         'http://127.0.0.1:5173',
         // Add production domain here, e.g. 'https://drobinnaawiaka.com'
         'https://drobinnaawiaka.com',
+        'https://www.drobinnaawiaka.com',
       ],
     },
   },
