@@ -1,0 +1,51 @@
+name: Setup Production Server
+
+# Run manually from the GitHub Actions tab. Safe to re-run: it keeps existing
+# .env files/ports and only adds what is missing (see deploy/setup-server.sh).
+on:
+  workflow_dispatch:
+    inputs:
+      hestia_user:
+        description: 'HestiaCP user that owns drobinnaawiaka.com'
+        required: true
+        default: 'obweb'
+      web_port:
+        description: 'Web port (empty = keep current / auto-detect near 4100)'
+        required: false
+        default: ''
+      api_port:
+        description: 'Strapi port (empty = keep current / auto-detect near 1337)'
+        required: false
+        default: ''
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup server
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          HESTIA_USER: ${{ inputs.hestia_user }}
+          INPUT_WEB_PORT: ${{ inputs.web_port }}
+          INPUT_API_PORT: ${{ inputs.api_port }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p $DEPLOY_PORT $DEPLOY_HOST >> ~/.ssh/known_hosts 2>/dev/null
+
+          SSH_CMD="ssh -i $HOME/.ssh/deploy_key -p $DEPLOY_PORT ${DEPLOY_USER}@${DEPLOY_HOST}"
+
+          # Ship deploy/ (script, nginx templates, deploy key) and run the script
+          tar -czf - deploy | $SSH_CMD "rm -rf /tmp/drobinnaawiaka-setup && mkdir -p /tmp/drobinnaawiaka-setup && tar -xzf - -C /tmp/drobinnaawiaka-setup"
+          $SSH_CMD "bash /tmp/drobinnaawiaka-setup/deploy/setup-server.sh '$HESTIA_USER' '$INPUT_WEB_PORT' '$INPUT_API_PORT'; rc=\$?; rm -rf /tmp/drobinnaawiaka-setup; exit \$rc"
+
+          rm -f ~/.ssh/deploy_key
