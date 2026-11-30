@@ -18,6 +18,12 @@ server {
     set $api_backend http://127.0.0.1:1337;
     set $web_backend http://127.0.0.1:4100;
 
+    # www -> apex here instead of HestiaCP's "redirect to primary domain", which
+    # would also send api.drobinnaawiaka.com to the homepage.
+    if ($host ~* ^www\.) {
+        return 301 $scheme://drobinnaawiaka.com$request_uri;
+    }
+
     location / {
         set $upstream $web_backend;
         if ($host ~* ^api\.) { set $upstream $api_backend; }
