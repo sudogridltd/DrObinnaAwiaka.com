@@ -1,4 +1,10 @@
+import { usePageContext } from 'vike-react/usePageContext'
+
 export default function Head() {
+  // Pages with their own preview image (Xhale programme share cards) set og:image themselves
+  const { urlPathname } = usePageContext()
+  const ownImage = /^\/xhale\/[^/]+/.test(urlPathname ?? '')
+
   return (
     <>
       <meta charSet="UTF-8" />
@@ -15,9 +21,9 @@ export default function Head() {
       {/* Default OG / Twitter */}
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="Dr Obinna Awiaka" />
-      <meta property="og:image" content="/og-image.jpg" />
+      {!ownImage && <meta property="og:image" content="/og-image.jpg" />}
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:image" content="/og-image.jpg" />
+      {!ownImage && <meta name="twitter:image" content="/og-image.jpg" />}
 
       {/* Fonts */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />

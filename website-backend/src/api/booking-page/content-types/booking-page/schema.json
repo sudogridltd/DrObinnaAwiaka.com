@@ -20,15 +20,44 @@
     "introText": {
       "type": "text"
     },
-    "availableTimeSlots": {
-      "type": "component",
-      "repeatable": true,
-      "component": "shared.text-item"
+    "timezone": {
+      "type": "string",
+      "default": "Africa/Lagos"
     },
-    "disabledDays": {
+    "weeklyHours": {
       "type": "component",
       "repeatable": true,
-      "component": "shared.disabled-day"
+      "component": "booking.opening-hours"
+    },
+    "blockedDates": {
+      "type": "component",
+      "repeatable": true,
+      "component": "booking.blocked-date"
+    },
+    "slotStepMinutes": {
+      "type": "integer",
+      "default": 30,
+      "min": 5
+    },
+    "bufferMinutes": {
+      "type": "integer",
+      "default": 15,
+      "min": 0
+    },
+    "minNoticeHours": {
+      "type": "integer",
+      "default": 12,
+      "min": 0
+    },
+    "maxDaysAhead": {
+      "type": "integer",
+      "default": 60,
+      "min": 1
+    },
+    "holdMinutes": {
+      "type": "integer",
+      "default": 20,
+      "min": 5
     },
     "confirmationTitle": {
       "type": "string"

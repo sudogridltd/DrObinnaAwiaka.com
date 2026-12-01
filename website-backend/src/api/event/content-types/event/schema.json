@@ -1,0 +1,98 @@
+{
+  "kind": "collectionType",
+  "collectionName": "events",
+  "info": {
+    "singularName": "event",
+    "pluralName": "events",
+    "displayName": "Event",
+    "description": "Paid workshops and live events (tickets sold with Paystack)"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "summary": {
+      "type": "text"
+    },
+    "description": {
+      "type": "blocks"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "startAt": {
+      "type": "datetime",
+      "required": true
+    },
+    "endAt": {
+      "type": "datetime",
+      "required": true
+    },
+    "timeNote": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string",
+      "default": "Live on Zoom"
+    },
+    "price": {
+      "type": "decimal",
+      "required": true,
+      "min": 0
+    },
+    "originalPrice": {
+      "type": "decimal"
+    },
+    "capacity": {
+      "type": "integer",
+      "min": 1
+    },
+    "highlights": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.text-item"
+    },
+    "joinInstructions": {
+      "type": "text",
+      "private": true
+    },
+    "communityUrl": {
+      "type": "string",
+      "private": true
+    },
+    "oneTimeOffer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::offer.offer"
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    },
+    "programme": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::programme.programme",
+      "inversedBy": "batches"
+    },
+    "batchLabel": {
+      "type": "string",
+      "description": "e.g. Batch 3 — Lagos, March 2027"
+    }
+  }
+}

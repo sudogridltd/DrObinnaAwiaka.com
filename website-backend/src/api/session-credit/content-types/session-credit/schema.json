@@ -1,0 +1,60 @@
+{
+  "kind": "collectionType",
+  "collectionName": "session_credits",
+  "info": {
+    "singularName": "session-credit",
+    "pluralName": "session-credits",
+    "displayName": "Session Credit",
+    "description": "A paid session the client still has to schedule (pay first, then pick a time)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "token": {
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "private": true
+    },
+    "service": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::service.service"
+    },
+    "customerName": {
+      "type": "string"
+    },
+    "customerEmail": {
+      "type": "email",
+      "required": true
+    },
+    "customerPhone": {
+      "type": "string"
+    },
+    "order": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::order.order"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "unused",
+        "used",
+        "expired"
+      ],
+      "default": "unused"
+    },
+    "booking": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::booking-submission.booking-submission",
+      "inversedBy": "sessionCredit"
+    },
+    "expiresAt": {
+      "type": "datetime"
+    }
+  }
+}

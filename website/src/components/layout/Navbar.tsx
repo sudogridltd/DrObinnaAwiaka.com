@@ -9,6 +9,8 @@ import {
   Info,
   Briefcase,
   CalendarCheck,
+  CalendarDays,
+  ShoppingCart,
   ShoppingBag,
   MessageSquare,
   ArrowRight,
@@ -24,12 +26,14 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useTheme } from "@/components/ThemeProvider";
+import { useCart } from "@/lib/cart";
 
 const navLinks = [
   { label: "Home", href: "/", icon: Home },
   { label: "About", href: "/about", icon: Info },
   { label: "Services", href: "/services", icon: Briefcase },
   { label: "Book a Session", href: "/booking", icon: CalendarCheck },
+  { label: "Events", href: "/events", icon: CalendarDays },
   { label: "Shop", href: "/shop", icon: ShoppingBag },
   { label: "Contact", href: "/contact", icon: MessageSquare },
 ];
@@ -38,6 +42,18 @@ export default function Navbar() {
   const { urlPathname } = usePageContext();
   const [open, setOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const cart = useCart();
+
+  const cartButton = (
+    <Button variant="ghost" size="icon" className="relative" onClick={() => cart.setOpen(true)} aria-label={`Cart (${cart.count} items)`}>
+      <ShoppingCart className="h-5 w-5" />
+      {cart.count > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
+          {cart.count}
+        </span>
+      )}
+    </Button>
+  );
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
@@ -81,12 +97,15 @@ export default function Navbar() {
               <Moon className="h-5 w-5" />
             )}
           </Button>
+          {cartButton}
           <Button asChild>
             <a href="/booking">Book Now</a>
           </Button>
         </nav>
 
         {/* Mobile Nav */}
+        <div className="flex items-center gap-1 lg:hidden">
+        {cartButton}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild className="lg:hidden">
             <Button variant="ghost" size="icon">
@@ -195,6 +214,7 @@ export default function Navbar() {
             </div>
           </SheetContent>
         </Sheet>
+        </div>
       </div>
     </header>
   );

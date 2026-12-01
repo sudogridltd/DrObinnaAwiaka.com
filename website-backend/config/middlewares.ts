@@ -27,15 +27,23 @@ const config: Core.Config.Middlewares = [
         'http://localhost:4173', // Vite preview
         'http://localhost:3000',
         'http://127.0.0.1:5173',
-        // Add production domain here, e.g. 'https://drobinnaawiaka.com'
         'https://drobinnaawiaka.com',
         'https://www.drobinnaawiaka.com',
+        // extra origins (staging, local tests): CORS_ORIGINS=https://a.example,http://127.0.0.1:4199
+        ...(process.env.CORS_ORIGINS || '')
+          .split(',')
+          .map((o) => o.trim())
+          .filter(Boolean),
       ],
     },
   },
   'strapi::poweredBy',
   'strapi::query',
-  'strapi::body',
+  {
+    // includeUnparsed: the Paystack webhook signature is checked against the raw body
+    name: 'strapi::body',
+    config: { includeUnparsed: true },
+  },
   'strapi::session',
   'strapi::favicon',
   'strapi::public',

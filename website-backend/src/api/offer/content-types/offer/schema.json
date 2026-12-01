@@ -1,0 +1,78 @@
+{
+  "kind": "collectionType",
+  "collectionName": "offers",
+  "info": {
+    "singularName": "offer",
+    "pluralName": "offers",
+    "displayName": "One-Time Offer",
+    "description": "Offer shown once, right after a purchase (e.g. a discounted strategy call)"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "headline": {
+      "type": "string",
+      "required": true
+    },
+    "subheadline": {
+      "type": "text"
+    },
+    "body": {
+      "type": "blocks"
+    },
+    "videoUrl": {
+      "type": "string"
+    },
+    "price": {
+      "type": "decimal",
+      "required": true,
+      "min": 0
+    },
+    "originalPrice": {
+      "type": "decimal"
+    },
+    "limit": {
+      "type": "integer",
+      "min": 1
+    },
+    "steps": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.text-item"
+    },
+    "deliverables": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.text-item"
+    },
+    "yesLabel": {
+      "type": "string",
+      "default": "Yes, add this to my order"
+    },
+    "noLabel": {
+      "type": "string",
+      "default": "No thanks"
+    },
+    "service": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::service.service"
+    },
+    "product": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::product.product"
+    }
+  }
+}

@@ -7,6 +7,7 @@ import LuxuryShowcase from '@/components/home/LuxuryShowcase'
 import RecentSources from '@/components/home/RecentSources'
 import BlogSection from '@/components/home/BlogSection'
 import Newsletter from '@/components/home/Newsletter'
+import XhalePromo from '@/components/xhale/XhalePromo'
 
 export default function Page() {
   const { homepage, featuredServices, testimonials, recentPosts } = useData<HomeData>()
@@ -16,6 +17,7 @@ export default function Page() {
       <WhyChooseUs homepage={homepage} />
       <DriveWithAssurance homepage={homepage} />
       <LuxuryShowcase homepage={homepage} services={featuredServices} />
+      <XhalePromo />
       <RecentSources testimonials={testimonials} />
       <BlogSection 
         posts={recentPosts} 

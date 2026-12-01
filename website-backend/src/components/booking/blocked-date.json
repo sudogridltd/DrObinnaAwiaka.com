@@ -1,0 +1,18 @@
+{
+  "collectionName": "components_booking_blocked_dates",
+  "info": {
+    "displayName": "Blocked Date",
+    "icon": "cross",
+    "description": "A date with no bookings (holiday, travel, conference)"
+  },
+  "options": {},
+  "attributes": {
+    "date": {
+      "type": "date",
+      "required": true
+    },
+    "reason": {
+      "type": "string"
+    }
+  }
+}

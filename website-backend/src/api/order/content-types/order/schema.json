@@ -40,12 +40,24 @@
     },
     "status": {
       "type": "enumeration",
-      "enum": ["pending", "paid", "failed", "refunded", "cancelled"],
+      "enum": [
+        "pending",
+        "paid",
+        "failed",
+        "refunded",
+        "cancelled"
+      ],
       "default": "pending"
     },
     "paymentType": {
       "type": "enumeration",
-      "enum": ["product", "booking-deposit"],
+      "enum": [
+        "product",
+        "booking",
+        "booking-deposit",
+        "event-ticket",
+        "offer"
+      ],
       "default": "product"
     },
     "bookingSubmission": {
@@ -77,6 +89,35 @@
           "visible": false
         }
       }
+    },
+    "accessToken": {
+      "type": "string",
+      "private": true,
+      "pluginOptions": {
+        "content-manager": {
+          "visible": false
+        }
+      }
+    },
+    "event": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::event.event"
+    },
+    "offer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::offer.offer"
+    },
+    "parentOrderNumber": {
+      "type": "string"
+    },
+    "fulfilledAt": {
+      "type": "datetime"
+    },
+    "registration": {
+      "type": "json",
+      "description": "Answers to the programme's registration questions"
     }
   }
 }

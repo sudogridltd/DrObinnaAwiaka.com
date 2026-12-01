@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { IMAGES } from "@/lib/images";
 import { getStrapiMediaUrl } from "@/lib/strapi";
+import XhalePromo from "@/components/xhale/XhalePromo";
 import type { StrapiServicesPage, StrapiService } from "@/types/strapi";
 
 const ICON_MAP: Record<string, React.ElementType> = {
@@ -126,7 +127,13 @@ export default function ServicesPage({
                               </li>
                             ))}
                           </ul>
-                          <Button asChild className="w-full mt-auto"><a href="/booking">Get Started</a></Button>
+                          <Button asChild className="w-full mt-auto">
+                            {service.bookable === false ? (
+                              <a href="/contact">Enquire</a>
+                            ) : (
+                              <a href={`/booking?service=${encodeURIComponent(service.slug)}`}>Book this session</a>
+                            )}
+                          </Button>
                         </div>
                       </CardContent>
                     </Card>
@@ -197,6 +204,8 @@ export default function ServicesPage({
           </div>
         </div>
       </section>
+
+      <XhalePromo />
 
       {/* FAQ */}
       {faqs.length > 0 && (

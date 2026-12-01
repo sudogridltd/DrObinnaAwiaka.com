@@ -23,7 +23,12 @@
     },
     "category": {
       "type": "enumeration",
-      "enum": ["course", "ebook", "bundle", "resource"],
+      "enum": [
+        "course",
+        "ebook",
+        "bundle",
+        "resource"
+      ],
       "required": true
     },
     "shortDescription": {
@@ -38,7 +43,9 @@
       "type": "media",
       "multiple": false,
       "required": false,
-      "allowedTypes": ["images"]
+      "allowedTypes": [
+        "images"
+      ]
     },
     "features": {
       "type": "component",
@@ -79,6 +86,31 @@
     "studentsCount": {
       "type": "integer",
       "description": "Number of students or customers to display as social proof"
+    },
+    "downloadFile": {
+      "type": "media",
+      "multiple": false,
+      "private": true,
+      "allowedTypes": [
+        "files",
+        "images",
+        "videos",
+        "audios"
+      ]
+    },
+    "accessUrl": {
+      "type": "string",
+      "private": true
+    },
+    "grantsSession": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::service.service"
+    },
+    "oneTimeOffer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::offer.offer"
     }
   }
 }

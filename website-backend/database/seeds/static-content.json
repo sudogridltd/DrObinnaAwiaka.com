@@ -443,41 +443,74 @@
       "buttons": []
     },
     "introText": "Choose your session type, pick a date and time, and take the first step toward meaningful transformation.",
-    "availableTimeSlots": [
+    "confirmationTitle": "You're booked!",
+    "confirmationMessage": "Your session is confirmed and the details are on their way to your inbox.",
+    "timezone": "Africa/Lagos",
+    "weeklyHours": [
       {
-        "text": "9:00 AM"
+        "day": "Monday",
+        "start": "09:00",
+        "end": "18:00"
       },
       {
-        "text": "10:00 AM"
+        "day": "Tuesday",
+        "start": "09:00",
+        "end": "18:00"
       },
       {
-        "text": "11:00 AM"
+        "day": "Wednesday",
+        "start": "09:00",
+        "end": "18:00"
       },
       {
-        "text": "1:00 PM"
+        "day": "Thursday",
+        "start": "09:00",
+        "end": "18:00"
       },
       {
-        "text": "2:00 PM"
+        "day": "Friday",
+        "start": "09:00",
+        "end": "18:00"
       },
       {
-        "text": "3:00 PM"
-      },
-      {
-        "text": "4:00 PM"
-      },
-      {
-        "text": "5:00 PM"
+        "day": "Saturday",
+        "start": "09:00",
+        "end": "18:00"
       }
     ],
-    "disabledDays": [
-      {
-        "day": "Sunday"
-      }
-    ],
-    "confirmationTitle": "Booking Request Submitted!",
-    "confirmationMessage": "Thank you for scheduling a session. You'll receive a confirmation email within 24 hours with your session details and a calendar invite."
+    "blockedDates": [],
+    "slotStepMinutes": 30,
+    "bufferMinutes": 15,
+    "minNoticeHours": 12,
+    "maxDaysAhead": 60,
+    "holdMinutes": 20
   },
   "services": [
+    {
+      "category": "life-coaching",
+      "icon": "Users",
+      "title": "Free Discovery Call",
+      "slug": "free-discovery-call",
+      "shortDescription": "A free 30-minute call to explore your goals and see if coaching is the right fit.",
+      "price": 0,
+      "priceLabel": "Free",
+      "duration": "30 minutes",
+      "durationMinutes": 30,
+      "bookable": true,
+      "isFeatured": false,
+      "order": 0,
+      "features": [
+        {
+          "text": "30-minute video call"
+        },
+        {
+          "text": "Clarify your goals"
+        },
+        {
+          "text": "Recommended next steps"
+        }
+      ]
+    },
     {
       "title": "1-on-1 Life Coaching",
       "slug": "1-on-1-life-coaching",
@@ -511,13 +544,15 @@
           "text": "Email support between sessions"
         }
       ],
-      "price": 150,
-      "priceLabel": "From $150/session",
+      "price": 247500,
+      "priceLabel": "From ₦247,500/session",
       "duration": "60 minutes",
       "isFeatured": true,
       "order": 1,
       "icon": "Users",
-      "sessionType": "life-coaching"
+      "sessionType": "life-coaching",
+      "durationMinutes": 60,
+      "bookable": true
     },
     {
       "title": "Executive & Leadership Coaching",
@@ -552,13 +587,15 @@
           "text": "Priority scheduling & support"
         }
       ],
-      "price": 300,
-      "priceLabel": "From $300/session",
+      "price": 495000,
+      "priceLabel": "From ₦495,000/session",
       "duration": "90 minutes",
       "isFeatured": true,
       "order": 2,
       "icon": "Briefcase",
-      "sessionType": "executive"
+      "sessionType": "executive",
+      "durationMinutes": 90,
+      "bookable": true
     },
     {
       "title": "Group Coaching Programs",
@@ -593,13 +630,15 @@
           "text": "Program workbook included"
         }
       ],
-      "price": 75,
-      "priceLabel": "From $75/person/session",
+      "price": 123750,
+      "priceLabel": "From ₦123,750/person/session",
       "duration": "90 minutes",
       "isFeatured": false,
       "order": 3,
       "icon": "GraduationCap",
-      "sessionType": "group"
+      "sessionType": "group",
+      "durationMinutes": 90,
+      "bookable": false
     },
     {
       "title": "Relationship & Couples Coaching",
@@ -634,13 +673,15 @@
           "text": "Individual follow-up sessions"
         }
       ],
-      "price": 200,
-      "priceLabel": "From $200/session",
+      "price": 330000,
+      "priceLabel": "From ₦330,000/session",
       "duration": "75 minutes",
       "isFeatured": false,
       "order": 4,
       "icon": "Heart",
-      "sessionType": "couples"
+      "sessionType": "couples",
+      "durationMinutes": 75,
+      "bookable": true
     },
     {
       "title": "Speaking & Workshops",
@@ -681,7 +722,9 @@
       "isFeatured": false,
       "order": 5,
       "icon": "Mic",
-      "sessionType": "speaking"
+      "sessionType": "speaking",
+      "durationMinutes": 60,
+      "bookable": false
     },
     {
       "title": "Online Courses & Resources",
@@ -716,13 +759,15 @@
           "text": "Certificate of completion"
         }
       ],
-      "price": 29,
-      "priceLabel": "From $29",
+      "price": 47850,
+      "priceLabel": "From ₦47,850",
       "duration": "Self-paced",
       "isFeatured": false,
       "order": 6,
       "icon": "BookOpen",
-      "sessionType": "course"
+      "sessionType": "course",
+      "durationMinutes": 60,
+      "bookable": false
     }
   ],
   "products": [
@@ -762,8 +807,8 @@
           "text": "Lifetime access"
         }
       ],
-      "price": 197,
-      "originalPrice": 297,
+      "price": 325050,
+      "originalPrice": 490050,
       "badge": "Bestseller",
       "isFeatured": true,
       "rating": 4.9,
@@ -805,8 +850,8 @@
           "text": "Lifetime access"
         }
       ],
-      "price": 249,
-      "originalPrice": 349,
+      "price": 410850,
+      "originalPrice": 575850,
       "badge": "New",
       "isFeatured": true,
       "rating": 4.8,
@@ -845,7 +890,7 @@
           "text": "Bonus: meditation scripts"
         }
       ],
-      "price": 29,
+      "price": 47850,
       "isFeatured": false,
       "rating": 4.7,
       "studentsCount": 3500
@@ -883,8 +928,8 @@
           "text": "Progress assessment tool"
         }
       ],
-      "price": 49,
-      "originalPrice": 79,
+      "price": 80850,
+      "originalPrice": 130350,
       "isFeatured": false,
       "rating": 4.6,
       "studentsCount": 2100
@@ -925,8 +970,8 @@
           "text": "Exclusive VIP community"
         }
       ],
-      "price": 397,
-      "originalPrice": 597,
+      "price": 655050,
+      "originalPrice": 985050,
       "badge": "Best Value",
       "isFeatured": true,
       "rating": 5.0,
@@ -965,7 +1010,7 @@
           "text": "Meditation guide PDF"
         }
       ],
-      "price": 39,
+      "price": 64350,
       "isFeatured": false,
       "rating": 4.8,
       "studentsCount": 1800
@@ -1611,6 +1656,233 @@
         },
         {
           "text": "Life Design"
+        }
+      ]
+    }
+  ],
+  "programmes": [
+    {
+      "title": "Xhale for Singles",
+      "slug": "xhale-for-singles",
+      "brand": "Xhale",
+      "group": "Singles",
+      "tagline": "Scan to get married",
+      "order": 1,
+      "publish": true,
+      "accentColor": "#2BB3A3",
+      "summary": "A retreat for singles who are ready for a lasting relationship — clarity, confidence and real connection, in person.",
+      "description": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Xhale for Singles brings people together for a guided retreat: honest conversations, practical coaching and an environment designed for meaningful connection."
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "label": "Gender",
+          "type": "choice",
+          "options": "Male\nFemale",
+          "required": true
+        },
+        {
+          "label": "Age range",
+          "type": "choice",
+          "options": "18–24\n25–34\n35–44\n45+",
+          "required": true
+        },
+        {
+          "label": "City you live in",
+          "type": "short-text",
+          "required": true
+        },
+        {
+          "label": "What are you hoping for from Xhale?",
+          "type": "long-text",
+          "required": true
+        },
+        {
+          "label": "How did you hear about Xhale?",
+          "type": "short-text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "title": "Xhale for Married",
+      "slug": "xhale-for-married",
+      "brand": "Xhale",
+      "group": "Married",
+      "tagline": null,
+      "order": 2,
+      "publish": false,
+      "accentColor": "#D4A94E",
+      "summary": "A retreat for married couples to reconnect and grow together.",
+      "questions": [
+        {
+          "label": "Spouse's full name",
+          "type": "short-text",
+          "required": false
+        },
+        {
+          "label": "Years married",
+          "type": "choice",
+          "options": "0–2\n3–5\n6–10\n10+",
+          "required": true
+        },
+        {
+          "label": "City you live in",
+          "type": "short-text",
+          "required": true
+        },
+        {
+          "label": "What would you like to work on together?",
+          "type": "long-text",
+          "required": true
+        }
+      ],
+      "description": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A retreat for married couples to reconnect and grow together."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Xhale for Boys",
+      "slug": "xhale-for-boys",
+      "brand": "Xhale",
+      "group": "Boys",
+      "tagline": null,
+      "order": 3,
+      "publish": false,
+      "accentColor": "#4C8DF6",
+      "summary": "A retreat for boys: confidence, character and purpose.",
+      "questions": [
+        {
+          "label": "Age",
+          "type": "choice",
+          "options": "10–12\n13–15\n16–18",
+          "required": true
+        },
+        {
+          "label": "Parent/guardian's full name",
+          "type": "short-text",
+          "required": true
+        },
+        {
+          "label": "Parent/guardian's phone",
+          "type": "short-text",
+          "required": true
+        },
+        {
+          "label": "School",
+          "type": "short-text",
+          "required": false
+        }
+      ],
+      "description": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A retreat for boys: confidence, character and purpose."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Xhale for Girls",
+      "slug": "xhale-for-girls",
+      "brand": "Xhale",
+      "group": "Girls",
+      "tagline": null,
+      "order": 4,
+      "publish": false,
+      "accentColor": "#E26D9C",
+      "summary": "A retreat for girls: confidence, character and purpose.",
+      "questions": [
+        {
+          "label": "Age",
+          "type": "choice",
+          "options": "10–12\n13–15\n16–18",
+          "required": true
+        },
+        {
+          "label": "Parent/guardian's full name",
+          "type": "short-text",
+          "required": true
+        },
+        {
+          "label": "Parent/guardian's phone",
+          "type": "short-text",
+          "required": true
+        },
+        {
+          "label": "School",
+          "type": "short-text",
+          "required": false
+        }
+      ],
+      "description": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A retreat for girls: confidence, character and purpose."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Xhale for Executives",
+      "slug": "xhale-for-executives",
+      "brand": "Xhale",
+      "group": "Executives",
+      "tagline": null,
+      "order": 5,
+      "publish": false,
+      "accentColor": "#8E7CF0",
+      "summary": "A retreat for executives to rest, reflect and lead with clarity.",
+      "questions": [
+        {
+          "label": "Job title",
+          "type": "short-text",
+          "required": true
+        },
+        {
+          "label": "Organisation",
+          "type": "short-text",
+          "required": true
+        },
+        {
+          "label": "What do you want to leave the retreat with?",
+          "type": "long-text",
+          "required": true
+        }
+      ],
+      "description": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A retreat for executives to rest, reflect and lead with clarity."
+            }
+          ]
         }
       ]
     }

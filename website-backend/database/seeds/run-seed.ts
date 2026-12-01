@@ -53,7 +53,7 @@ export default async function seed(strapi: any) {
             console.log('✅ Global settings seeded');
         } else {
             const storedSentinel = state.global?.siteTagline;
-            if (storedSentinel === undefined || existingGlobal.siteTagline === storedSentinel) {
+            if (storedSentinel !== undefined && existingGlobal.siteTagline === storedSentinel) {
                 await docs('api::global.global').update({
                     documentId: existingGlobal.documentId,
                     data: staticContent.global,
@@ -79,7 +79,7 @@ export default async function seed(strapi: any) {
         } else {
             const storedSentinel = state.homepage?.heroTitle;
             const currentTitle = existingHomepage.hero?.title ?? existingHomepage.heroTitle;
-            if (storedSentinel === undefined || currentTitle === storedSentinel) {
+            if (storedSentinel !== undefined && currentTitle === storedSentinel) {
                 await docs('api::homepage.homepage').update({
                     documentId: existingHomepage.documentId,
                     data: staticContent.homepage,
@@ -106,7 +106,7 @@ export default async function seed(strapi: any) {
         } else {
             const storedSentinel = state.aboutPage?.bioText;
             const currentBioText = getFirstBioText(existingAboutPage.bio);
-            if (storedSentinel === undefined || currentBioText === storedSentinel) {
+            if (storedSentinel !== undefined && currentBioText === storedSentinel) {
                 await docs('api::about-page.about-page').update({
                     documentId: existingAboutPage.documentId,
                     data: staticContent.aboutPage,
@@ -133,7 +133,7 @@ export default async function seed(strapi: any) {
         } else {
             const storedSentinel = state.servicesPage?.heroTitle;
             const currentTitle = existingServicesPage.hero?.title ?? existingServicesPage.heroTitle;
-            if (storedSentinel === undefined || currentTitle === storedSentinel) {
+            if (storedSentinel !== undefined && currentTitle === storedSentinel) {
                 await docs('api::services-page.services-page').update({
                     documentId: existingServicesPage.documentId,
                     data: staticContent.servicesPage,
@@ -160,7 +160,7 @@ export default async function seed(strapi: any) {
         } else {
             const storedSentinel = state.contactPage?.heroTitle;
             const currentTitle = existingContactPage.hero?.title ?? existingContactPage.heroTitle;
-            if (storedSentinel === undefined || currentTitle === storedSentinel) {
+            if (storedSentinel !== undefined && currentTitle === storedSentinel) {
                 await docs('api::contact-page.contact-page').update({
                     documentId: existingContactPage.documentId,
                     data: staticContent.contactPage,
@@ -187,7 +187,7 @@ export default async function seed(strapi: any) {
         } else {
             const storedSentinel = state.bookingPage?.heroTitle;
             const currentTitle = existingBookingPage.hero?.title ?? existingBookingPage.heroTitle;
-            if (storedSentinel === undefined || currentTitle === storedSentinel) {
+            if (storedSentinel !== undefined && currentTitle === storedSentinel) {
                 await docs('api::booking-page.booking-page').update({
                     documentId: existingBookingPage.documentId,
                     data: staticContent.bookingPage,
@@ -201,7 +201,7 @@ export default async function seed(strapi: any) {
         }
         saveSeedState(state);
 
-        // ── Services (upsert by slug) ──────────────────────────────────────────
+        // ── Services (create if missing) ──────────────────────────────────────────
         console.log('📌 Seeding services...');
         for (const service of staticContent.services) {
             const existing = await docs('api::service.service').findFirst({
@@ -214,16 +214,11 @@ export default async function seed(strapi: any) {
                 });
                 console.log(`  ✅ Service created: ${service.title}`);
             } else {
-                await docs('api::service.service').update({
-                    documentId: existing.documentId,
-                    data: service,
-                    status: 'published',
-                });
-                console.log(`  🔄 Service updated: ${service.title}`);
+                // exists: never overwrite edits made in the admin
             }
         }
 
-        // ── Products (upsert by slug) ─────────────────────────────────────────
+        // ── Products (create if missing) ─────────────────────────────────────────
         console.log('📌 Seeding products...');
         for (const product of staticContent.products) {
             const existing = await docs('api::product.product').findFirst({
@@ -236,12 +231,22 @@ export default async function seed(strapi: any) {
                 });
                 console.log(`  ✅ Product created: ${product.title}`);
             } else {
-                await docs('api::product.product').update({
-                    documentId: existing.documentId,
-                    data: product,
-                    status: 'published',
+                // exists: never overwrite edits made in the admin
+            }
+        }
+
+        // ── Programmes / Xhale groups (create if missing) ─────────────────────
+        console.log('📌 Seeding programmes...');
+        for (const { publish, ...programme } of staticContent.programmes ?? []) {
+            const existing = await docs('api::programme.programme').findFirst({
+                filters: { slug: programme.slug },
+            });
+            if (!existing) {
+                await docs('api::programme.programme').create({
+                    data: programme,
+                    ...(publish ? { status: 'published' } : {}),
                 });
-                console.log(`  🔄 Product updated: ${product.title}`);
+                console.log(`  ✅ Programme created: ${programme.title}${publish ? '' : ' (draft)'}`);
             }
         }
 
@@ -261,7 +266,7 @@ export default async function seed(strapi: any) {
             console.log(`⏭️  ${existingEmailTemplates.length} email templates already exist, skipping`);
         }
 
-        // ── Blog Categories (upsert by slug) ──────────────────────────────────
+        // ── Blog Categories (create if missing) ──────────────────────────────────
         console.log('📌 Seeding blog categories...');
         for (const category of staticContent.blogCategories) {
             const existing = await docs('api::blog-category.blog-category').findFirst({
@@ -274,16 +279,11 @@ export default async function seed(strapi: any) {
                 });
                 console.log(`  ✅ Category created: ${category.name}`);
             } else {
-                await docs('api::blog-category.blog-category').update({
-                    documentId: existing.documentId,
-                    data: category,
-                    status: 'published',
-                });
-                console.log(`  🔄 Category updated: ${category.name}`);
+                // exists: never overwrite edits made in the admin
             }
         }
 
-        // ── Blog Posts (upsert by slug) ───────────────────────────────────────
+        // ── Blog Posts (create if missing) ───────────────────────────────────────
         console.log('📌 Seeding blog posts...');
         const allCats = await docs('api::blog-category.blog-category').findMany({});
         const categoryMap: Record<string, string> = {};
@@ -317,12 +317,7 @@ export default async function seed(strapi: any) {
                 });
                 console.log(`  ✅ Blog post created: ${post.title}`);
             } else {
-                await docs('api::blog-post.blog-post').update({
-                    documentId: existing.documentId,
-                    data: { ...post, category: categoryDocumentId },
-                    status: 'published',
-                });
-                console.log(`  🔄 Blog post updated: ${post.title}`);
+                // exists: never overwrite edits made in the admin
             }
         }
 

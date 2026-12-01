@@ -23,7 +23,6 @@ import type {
   StrapiBlogPost,
   StrapiBlogCategory,
   StrapiTestimonial,
-  StrapiBookingSubmission,
   StrapiContactSubmission,
   StrapiNewsletterSubscriber,
   StrapiOrder,
@@ -94,7 +93,7 @@ const SHOP_PAGE_POPULATE = 'populate=hero&populate=seo&populate=guaranteeImage&p
 
 const CONTACT_PAGE_POPULATE = 'populate=hero&populate=seo&populate=inquiryTopics';
 
-const BOOKING_PAGE_POPULATE = 'populate=hero&populate=seo&populate=availableTimeSlots';
+const BOOKING_PAGE_POPULATE = 'populate=hero&populate=seo';
 
 const BLOG_PAGE_POPULATE = 'populate=hero&populate=seo&populate=ctaButtons';
 
@@ -279,31 +278,6 @@ async function getTestimonials(params?: {
 // Form submissions
 // ─────────────────────────────────────────────────────
 
-async function submitBooking(
-  data: Omit<StrapiBookingSubmission, 'id' | 'documentId' | 'status' | 'reference' | 'internalNotes' | 'createdAt' | 'updatedAt'>,
-  captchaToken?: string | null
-): Promise<{ success: boolean; reference?: number; message: string }> {
-  try {
-    const res = await fetchStrapi<StrapiResponse<StrapiBookingSubmission>>(
-      '/booking-submissions',
-      {
-        method: 'POST',
-        body: JSON.stringify({ data: { ...data, ...(captchaToken ? { captchaToken } : {}) } }),
-      }
-    );
-    return {
-      success: true,
-      reference: res.data.id,
-      message: 'Your booking request has been received. We will confirm shortly.',
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err instanceof Error ? err.message : 'An error occurred. Please try again.',
-    };
-  }
-}
-
 async function submitContact(
   data: Omit<StrapiContactSubmission, 'id' | 'documentId' | 'status' | 'reference' | 'internalNotes' | 'createdAt' | 'updatedAt'>,
   captchaToken?: string | null
@@ -352,36 +326,6 @@ async function subscribeNewsletter(
 // ─────────────────────────────────────────────────────
 // Payments
 // ─────────────────────────────────────────────────────
-
-export interface PaymentInitParams {
-  type: 'product' | 'booking-deposit';
-  // Product
-  items?: Array<{ productId: string; quantity?: number }>;
-  // Booking deposit
-  serviceId?: string;
-  bookingData?: Record<string, unknown>;
-  captchaToken?: string;
-  // Customer
-  customerEmail: string;
-  customerName: string;
-  customerPhone?: string;
-  callbackUrl?: string;
-}
-
-export interface PaymentInitResult {
-  reference: string;
-  authorizationUrl: string;
-  orderId: string;
-  bookingId?: string;
-  amount: number;
-}
-
-async function initializePayment(params: PaymentInitParams): Promise<PaymentInitResult> {
-  return fetchStrapi<PaymentInitResult>('/payments/initialize', {
-    method: 'POST',
-    body: JSON.stringify(params),
-  });
-}
 
 async function verifyPayment(reference: string): Promise<{ success: boolean; message: string }> {
   return fetchStrapi(`/payments/verify?reference=${encodeURIComponent(reference)}`);
@@ -476,11 +420,9 @@ export const strapiClient = {
   getBlogCategories,
   getTestimonials,
   // Form submissions
-  submitBooking,
   submitContact,
   subscribeNewsletter,
   // Payments
-  initializePayment,
   verifyPayment,
   // Orders & customers (primarily used from admin, but available for account pages)
   getOrders,
@@ -488,6 +430,11 @@ export const strapiClient = {
   getCustomers,
   getCustomerById,
 };
+
+/** Full URL of a Strapi REST endpoint (e.g. strapiApiUrl('/checkout')). */
+export function strapiApiUrl(path: string): string {
+  return `${STRAPI_URL}/api${path}`;
+}
 
 /** Helper: get the full URL for a Strapi media file */
 export function getStrapiMediaUrl(url: string | null | undefined): string {
