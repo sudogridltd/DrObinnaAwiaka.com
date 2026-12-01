@@ -3,6 +3,6 @@ import type { ProgrammeData } from './+data'
 import { ProgrammePage } from '@/pages/XhalePage'
 
 export default function Page() {
-  const { programme } = useData<ProgrammeData>()
-  return <ProgrammePage programme={programme} />
+  const { programme, others } = useData<ProgrammeData>()
+  return <ProgrammePage programme={programme} others={others} />
 }
