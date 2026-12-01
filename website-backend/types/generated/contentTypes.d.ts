@@ -474,6 +474,50 @@ export interface ApiAboutPageAboutPage extends Struct.SingleTypeSchema {
   };
 }
 
+export interface ApiAccountSessionAccountSession
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'account_sessions';
+  info: {
+    description: 'Signed-in library sessions';
+    displayName: 'Account Session';
+    pluralName: 'account-sessions';
+    singularName: 'account-session';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: false;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    email: Schema.Attribute.Email & Schema.Attribute.Required;
+    expiresAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    lastSeenAt: Schema.Attribute.DateTime;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::account-session.account-session'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    tokenHash: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    userAgent: Schema.Attribute.String;
+  };
+}
+
 export interface ApiBlogCategoryBlogCategory
   extends Struct.CollectionTypeSchema {
   collectionName: 'blog_categories';
@@ -1047,6 +1091,44 @@ export interface ApiEmailTemplateEmailTemplate
   };
 }
 
+export interface ApiEntitlementEntitlement extends Struct.CollectionTypeSchema {
+  collectionName: 'entitlements';
+  info: {
+    description: 'What each buyer can open in their library (granted by purchases; add one by hand to give access)';
+    displayName: 'Library Access';
+    pluralName: 'entitlements';
+    singularName: 'entitlement';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    customer: Schema.Attribute.Relation<'manyToOne', 'api::customer.customer'>;
+    email: Schema.Attribute.Email & Schema.Attribute.Required;
+    lastOpenedAt: Schema.Attribute.DateTime;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::entitlement.entitlement'
+    > &
+      Schema.Attribute.Private;
+    order: Schema.Attribute.Relation<'manyToOne', 'api::order.order'>;
+    product: Schema.Attribute.Relation<'manyToOne', 'api::product.product'>;
+    progress: Schema.Attribute.JSON;
+    publishedAt: Schema.Attribute.DateTime;
+    source: Schema.Attribute.Enumeration<
+      ['purchase', 'bundle', 'offer', 'gift']
+    > &
+      Schema.Attribute.DefaultTo<'purchase'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiEventEvent extends Struct.CollectionTypeSchema {
   collectionName: 'events';
   info: {
@@ -1239,6 +1321,47 @@ export interface ApiLeadMagnetLeadMagnet extends Struct.CollectionTypeSchema {
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+  };
+}
+
+export interface ApiLoginCodeLoginCode extends Struct.CollectionTypeSchema {
+  collectionName: 'login_codes';
+  info: {
+    description: 'Email sign-in codes';
+    displayName: 'Login Code';
+    pluralName: 'login-codes';
+    singularName: 'login-code';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: false;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
+  };
+  attributes: {
+    attempts: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    codeHash: Schema.Attribute.String & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    email: Schema.Attribute.Email & Schema.Attribute.Required;
+    expiresAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::login-code.login-code'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    usedAt: Schema.Attribute.DateTime;
   };
 }
 
@@ -1550,7 +1673,13 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
   };
   attributes: {
     accessUrl: Schema.Attribute.String & Schema.Attribute.Private;
+    assets: Schema.Attribute.Component<'library.asset', true> &
+      Schema.Attribute.Private;
     badge: Schema.Attribute.String;
+    bundleItems: Schema.Attribute.Relation<
+      'manyToMany',
+      'api::product.product'
+    >;
     category: Schema.Attribute.Enumeration<
       ['course', 'ebook', 'bundle', 'resource']
     > &
@@ -1570,11 +1699,14 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
     >;
     image: Schema.Attribute.Media<'images'>;
     isFeatured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    libraryNote: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
       'api::product.product'
     > &
+      Schema.Attribute.Private;
+    modules: Schema.Attribute.Component<'course.module', true> &
       Schema.Attribute.Private;
     oneTimeOffer: Schema.Attribute.Relation<'manyToOne', 'api::offer.offer'>;
     originalPrice: Schema.Attribute.Decimal;
@@ -1589,6 +1721,7 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
         },
         number
       >;
+    readOnline: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     seo: Schema.Attribute.Component<'shared.seo', false>;
     shortDescription: Schema.Attribute.Text &
       Schema.Attribute.Required &
@@ -2556,6 +2689,7 @@ declare module '@strapi/strapi' {
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
       'api::about-page.about-page': ApiAboutPageAboutPage;
+      'api::account-session.account-session': ApiAccountSessionAccountSession;
       'api::blog-category.blog-category': ApiBlogCategoryBlogCategory;
       'api::blog-page.blog-page': ApiBlogPageBlogPage;
       'api::blog-post.blog-post': ApiBlogPostBlogPost;
@@ -2566,10 +2700,12 @@ declare module '@strapi/strapi' {
       'api::customer.customer': ApiCustomerCustomer;
       'api::email-log.email-log': ApiEmailLogEmailLog;
       'api::email-template.email-template': ApiEmailTemplateEmailTemplate;
+      'api::entitlement.entitlement': ApiEntitlementEntitlement;
       'api::event.event': ApiEventEvent;
       'api::global.global': ApiGlobalGlobal;
       'api::homepage.homepage': ApiHomepageHomepage;
       'api::lead-magnet.lead-magnet': ApiLeadMagnetLeadMagnet;
+      'api::login-code.login-code': ApiLoginCodeLoginCode;
       'api::newsletter-subscriber.newsletter-subscriber': ApiNewsletterSubscriberNewsletterSubscriber;
       'api::notification-queue.notification-queue': ApiNotificationQueueNotificationQueue;
       'api::offer.offer': ApiOfferOffer;

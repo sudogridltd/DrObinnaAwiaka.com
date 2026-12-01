@@ -1,0 +1,47 @@
+{
+  "collectionName": "components_course_lessons",
+  "info": {
+    "displayName": "Lesson",
+    "icon": "play",
+    "description": "One lesson: video (link or upload), notes and an optional attachment"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "videoUrl": {
+      "type": "string",
+      "description": "YouTube, Vimeo or a direct video link (or upload a video below)"
+    },
+    "video": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "videos"
+      ]
+    },
+    "notes": {
+      "type": "richtext"
+    },
+    "durationMinutes": {
+      "type": "integer",
+      "min": 0
+    },
+    "attachment": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "files",
+        "images",
+        "audios"
+      ]
+    },
+    "isPreview": {
+      "type": "boolean",
+      "default": false,
+      "description": "Free preview: title and notes visible on the shop page"
+    }
+  }
+}

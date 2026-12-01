@@ -1,0 +1,66 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Length 340 >>
+stream
+0.04 0.08 0.08 rg 0 0 595 842 re f
+0.17 0.70 0.64 rg
+BT /F2 12 Tf 60 760 Td (DR OBINNA AWIAKA) Tj ET
+1 1 1 rg
+BT /F2 34 Tf 60 470 Td (Daily Reset Checklist) Tj ET
+0.17 0.70 0.64 rg
+BT /F1 15 Tf 60 418 Td (Five minutes, every morning.) Tj ET
+0.6 0.65 0.65 rg BT /F1 10 Tf 60 60 Td (Sample file - replace it with the real one in Strapi) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Length 571 >>
+stream
+0.1 0.1 0.1 rg
+BT /F2 20 Tf 60 770 Td (Morning checklist) Tj ET
+0.17 0.70 0.64 RG 2 w 60 755 m 535 755 l S
+0.2 0.2 0.2 rg BT /F1 12 Tf 70 725 Td ([ ] Three slow breaths before your phone) Tj ET
+0.2 0.2 0.2 rg BT /F1 12 Tf 70 699 Td ([ ] One thing I am grateful for) Tj ET
+0.2 0.2 0.2 rg BT /F1 12 Tf 70 673 Td ([ ] One priority for today) Tj ET
+0.2 0.2 0.2 rg BT /F1 12 Tf 70 647 Td ([ ] One kind sentence to myself) Tj ET
+0.2 0.2 0.2 rg BT /F1 12 Tf 70 621 Td ([ ] One small brave step) Tj ET
+0.55 0.55 0.55 rg BT /F1 9 Tf 60 40 Td (Daily Reset Checklist - page 2) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 3 0 R >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+7 0 obj
+<< /Type /Pages /Kids [5 0 R 6 0 R] /Count 2 >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 7 0 R >>
+endobj
+9 0 obj
+<< /Title (Daily Reset Checklist) /Author (Dr Obinna Awiaka) >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000545 00000 n 
+0000001167 00000 n 
+0000001303 00000 n 
+0000001439 00000 n 
+0000001502 00000 n 
+0000001551 00000 n 
+trailer
+<< /Size 10 /Root 8 0 R /Info 9 0 R >>
+startxref
+1630
+%%EOF

@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_course_modules",
+  "info": {
+    "displayName": "Course Module",
+    "icon": "layer",
+    "description": "A section of a course with its lessons"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "lessons": {
+      "type": "component",
+      "repeatable": true,
+      "component": "course.lesson"
+    }
+  }
+}

@@ -16,6 +16,7 @@ import path from 'path';
 import { formatDateLong, formatTime, loadBookingSettings, findOverlaps } from './availability';
 import { formatNaira, frontendUrl, firstName, notifyOwner, sendMail, type MailBlock } from './mailer';
 import { closeIfFull, programmePageUrl } from './programmes';
+import { grantForOrder } from './library';
 
 export type OrderType = 'product' | 'event-ticket' | 'offer' | 'booking';
 
@@ -259,6 +260,8 @@ export async function fulfilOrder(strapi: any, number: string, paystackData: any
       data: { customer: { documentId: customerId } },
     });
   }
+  // library access for products (bundles unlock their contents) and offer products
+  await grantForOrder(strapi, order, customerId);
 
   const blocks: MailBlock[] = [];
   const access = frontendUrl(`/checkout/success?order=${number}&token=${order.accessToken}`);
@@ -330,7 +333,16 @@ export async function fulfilOrder(strapi: any, number: string, paystackData: any
     return; // booking emails are sent by confirmPaidBooking
   }
 
-  blocks.push({ buttons: [{ label: 'View your order', url: access }] });
+  const libraryButton =
+    order.paymentType === 'product' || order.offer?.product
+      ? [{ label: 'Open my library', url: frontendUrl(`/account?email=${encodeURIComponent(customer.email)}`) }]
+      : [];
+  blocks.push({
+    paragraphs: libraryButton.length
+      ? ['Everything you bought stays in your library — sign in any time with this email address and a one-time code.']
+      : [],
+    buttons: [...libraryButton, { label: 'View your order', url: access }],
+  });
   await sendMail(customer.email, subject, `Hi ${firstName(customer.name)},`, blocks);
   await notifyOwner(`New ${order.paymentType} order ${number} — ${formatNaira(order.total)}`, [
     {
@@ -454,6 +466,7 @@ export async function orderView(strapi: any, order: any) {
     booking: null,
     offer: null,
     nextOffer: null,
+    libraryUrl: frontendUrl(`/account?email=${encodeURIComponent(order.customerEmail || '')}`),
   };
 
   if (paid) {

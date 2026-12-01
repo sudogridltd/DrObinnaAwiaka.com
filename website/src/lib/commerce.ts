@@ -139,6 +139,7 @@ export interface OrderView {
   booking: null | { status: string; details: Array<[string, string]> };
   offer: null | { title: string; download: string | null; accessUrl: string | null };
   nextOffer: null | { slug: string };
+  libraryUrl: string;
 }
 
 export const getOrder = (order: string, token: string) =>
