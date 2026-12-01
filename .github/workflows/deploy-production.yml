@@ -8,6 +8,16 @@
 #   nodeapp/web/.env   VITE_* (fetched here for the build, read at runtime)
 #   nodeapp/api/.env   Strapi secrets + MySQL (fetched here for the admin build)
 #
+# App settings: the server's web/.env and api/.env are fetched, any of the
+# secrets/variables below that are set in GitHub are written over them, the
+# apps are built with the result, and the merged files are put back on the
+# server. Anything not set in GitHub keeps the server's value.
+#   PAYSTACK_SECRET_KEY, PAYSTACK_PUBLIC_KEY, PAYSTACK_CURRENCY
+#   HCAPTCHA_SECRET_KEY, HCAPTCHA_SITE_KEY
+#   SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS,
+#   SMTP_FROM_EMAIL, SMTP_FROM_NAME, SMTP_REPLY_TO, ADMIN_NOTIFY_EMAIL
+#   TERMII_API_KEY, TERMII_SENDER_ID, STRAPI_API_TOKEN
+#
 # Required GitHub Secrets (same server/credentials as the ODORBN website):
 #   DEPLOY_SSH_KEY   private key whose public half is in root's authorized_keys
 #   DEPLOY_HOST      srv1.odorbn.gov.ng
@@ -74,6 +84,39 @@ jobs:
           $SCP ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/api/.env website-backend/.env.server \
             || { echo "::error::api/.env missing on the server — run the Setup Production Server workflow first"; exit 1; }
 
+      # ── Apply settings stored in GitHub ──
+      - name: Apply settings from GitHub secrets
+        env:
+          PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY || vars.PAYSTACK_SECRET_KEY }}
+          PAYSTACK_PUBLIC_KEY: ${{ secrets.PAYSTACK_PUBLIC_KEY || vars.PAYSTACK_PUBLIC_KEY }}
+          PAYSTACK_CURRENCY: ${{ secrets.PAYSTACK_CURRENCY || vars.PAYSTACK_CURRENCY }}
+          HCAPTCHA_SECRET_KEY: ${{ secrets.HCAPTCHA_SECRET_KEY || vars.HCAPTCHA_SECRET_KEY }}
+          HCAPTCHA_SITE_KEY: ${{ secrets.HCAPTCHA_SITE_KEY || vars.HCAPTCHA_SITE_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST || vars.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || vars.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE || vars.SMTP_SECURE }}
+          SMTP_USER: ${{ secrets.SMTP_USER || vars.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS || vars.SMTP_PASS }}
+          SMTP_FROM_EMAIL: ${{ secrets.SMTP_FROM_EMAIL || vars.SMTP_FROM_EMAIL }}
+          SMTP_FROM_NAME: ${{ secrets.SMTP_FROM_NAME || vars.SMTP_FROM_NAME }}
+          SMTP_REPLY_TO: ${{ secrets.SMTP_REPLY_TO || vars.SMTP_REPLY_TO }}
+          ADMIN_NOTIFY_EMAIL: ${{ secrets.ADMIN_NOTIFY_EMAIL || vars.ADMIN_NOTIFY_EMAIL }}
+          TERMII_API_KEY: ${{ secrets.TERMII_API_KEY || vars.TERMII_API_KEY }}
+          TERMII_SENDER_ID: ${{ secrets.TERMII_SENDER_ID || vars.TERMII_SENDER_ID }}
+          STRAPI_API_TOKEN: ${{ secrets.STRAPI_API_TOKEN || vars.STRAPI_API_TOKEN }}
+        run: |
+          node deploy/merge-env.js website-backend/.env.server \
+            PAYSTACK_SECRET_KEY PAYSTACK_CURRENCY HCAPTCHA_SECRET_KEY \
+            SMTP_HOST SMTP_PORT SMTP_SECURE SMTP_USER SMTP_PASS SMTP_FROM_EMAIL SMTP_FROM_NAME SMTP_REPLY_TO \
+            ADMIN_NOTIFY_EMAIL TERMII_API_KEY TERMII_SENDER_ID STRAPI_API_TOKEN
+          node deploy/merge-env.js website/.env.server \
+            VITE_PAYSTACK_PUBLIC_KEY=PAYSTACK_PUBLIC_KEY VITE_HCAPTCHA_SITE_KEY=HCAPTCHA_SITE_KEY VITE_STRAPI_API_TOKEN=STRAPI_API_TOKEN
+          # keep copies to put back on the server with the release
+          mkdir -p .env-merged
+          cp website/.env.server .env-merged/web.env
+          cp website-backend/.env.server .env-merged/api.env
+          chmod 600 .env-merged/*
+
       # ── Frontend: Vike client + bundled express server ──
       - name: Install frontend dependencies
         working-directory: website
@@ -123,6 +166,10 @@ jobs:
             --exclude='./.tmp' --exclude='./.cache' --exclude='./.strapi' \
             --exclude='./public/uploads' --exclude='./database/*.db*' \
             -cf - . | tar -C .deploy/api -xf -
+
+          # Settings merged with GitHub secrets (installed by the deploy script)
+          mkdir -p .deploy/env
+          cp .env-merged/web.env .env-merged/api.env .deploy/env/
 
           # PM2 ecosystem + nginx templates
           cp ecosystem.config.cjs .deploy/
@@ -177,6 +224,9 @@ jobs:
             --exclude='/database/seeds/.seed-state.json' \
             "$STAGE/api/" "$APP_DIR/api/"
           cp "$STAGE/ecosystem.config.cjs" "$APP_DIR/"
+          # settings: server values merged with GitHub secrets in this run
+          install -m 600 "$STAGE/env/web.env" "$APP_DIR/web/.env"
+          install -m 600 "$STAGE/env/api.env" "$APP_DIR/api/.env"
           mkdir -p "$APP_DIR/deploy/nginx" "$APP_DIR/api/public/uploads"
           cp "$STAGE"/deploy/nginx/* "$APP_DIR/deploy/nginx/"
           rm -rf /tmp/drobinnaawiaka-deploy
