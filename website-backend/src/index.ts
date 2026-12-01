@@ -2,6 +2,7 @@ import type { Core } from '@strapi/strapi';
 import runSeed from '../database/seeds/run-seed';
 import { setupPermissions } from './utils/permissions';
 import { notifySitemapRegenerate } from './utils/notify-sitemap';
+import { notifyWaitlistIfOpen } from './services/programmes';
 
 // Actions that change what's visible on the public site (and therefore the sitemap).
 const SITEMAP_TRIGGER_ACTIONS = new Set([
@@ -16,6 +17,12 @@ export default {
   register({ strapi }: { strapi: Core.Strapi }) {
     (strapi as any).documents.use(async (ctx: any, next: () => Promise<unknown>) => {
       const result = await next();
+      // Programme saved/published with registration open → email its waitlist
+      if (ctx.uid === 'api::programme.programme' && ['update', 'publish'].includes(ctx.action) && ctx.params?.documentId) {
+        notifyWaitlistIfOpen(strapi, ctx.params.documentId).catch((err) =>
+          strapi.log.warn('[programme] waitlist email failed: ' + (err as Error).message)
+        );
+      }
       if (SITEMAP_TRIGGER_ACTIONS.has(ctx.action)) {
         // Fire-and-forget — never block the document operation
         notifySitemapRegenerate(`${ctx.uid} ${ctx.action}`).catch(() => {});
@@ -39,34 +46,53 @@ export default {
       console.error('❌ Permission setup failed:', error);
     }
 
-    // 3. One-time USD to NGN Migration
+    // 3. One-time USD → NGN conversion for databases seeded before the seed
+    //    data was in naira. Set RUN_PRICE_CONVERSION=true for ONE start, then
+    //    remove it. Anything under ₦5,000 is treated as a dollar amount.
     if (process.env.RUN_PRICE_CONVERSION === 'true') {
       try {
         console.log('🔄 Starting USD to NGN price conversion...');
         const EXCHANGE_RATE = 1650;
         const THRESHOLD = 5000;
-        
-        const products = (await strapi.db.query('api::product.product').findMany()) as any[];
         let updatedCount = 0;
-        
-        for (const product of products) {
-          if (product.price && product.price < THRESHOLD) {
-            console.log(`Converting ${product.title} price: $${product.price} -> ₦${product.price * EXCHANGE_RATE}`);
-            const updateData: any = { price: product.price * EXCHANGE_RATE };
-            if (product.originalPrice && product.originalPrice < THRESHOLD) {
-              updateData.originalPrice = product.originalPrice * EXCHANGE_RATE;
+
+        for (const uid of ['api::product.product', 'api::service.service'] as const) {
+          const rows = (await strapi.db.query(uid).findMany()) as any[];
+          for (const row of rows) {
+            if (!row.price || row.price >= THRESHOLD) continue;
+            const updateData: any = { price: row.price * EXCHANGE_RATE };
+            if (row.originalPrice && row.originalPrice < THRESHOLD) updateData.originalPrice = row.originalPrice * EXCHANGE_RATE;
+            if (row.depositAmount && row.depositAmount < THRESHOLD) updateData.depositAmount = row.depositAmount * EXCHANGE_RATE;
+            if (typeof row.priceLabel === 'string' && row.priceLabel.includes('$')) {
+              updateData.priceLabel = row.priceLabel.replace(/\$\s?([\d,.]+)/g, (_: string, n: string) =>
+                `₦${(Number(n.replace(/,/g, '')) * EXCHANGE_RATE).toLocaleString('en-NG')}`
+              );
             }
-            await strapi.db.query('api::product.product').update({
-              where: { id: product.id },
-              data: updateData
-            });
+            console.log(`Converting ${row.title}: $${row.price} -> ₦${updateData.price}`);
+            await strapi.db.query(uid).update({ where: { id: row.id }, data: updateData });
             updatedCount++;
           }
         }
-        console.log(`✅ Successfully converted ${updatedCount} products to NGN.`);
+        console.log(`✅ Converted ${updatedCount} products/services to NGN.`);
       } catch (error) {
         console.error('❌ Failed to run price conversion:', error);
       }
     }
+
+    // 4. Release unpaid booking holds: a payment_pending booking whose hold has
+    //    expired is marked cancelled (availability already ignores it; this
+    //    keeps the admin list tidy). A late payment still gets handled.
+    const releaseHolds = async () => {
+      try {
+        const expired = await strapi.db.query('api::booking-submission.booking-submission').updateMany({
+          where: { status: 'payment_pending', holdExpiresAt: { $lt: new Date() } },
+          data: { status: 'cancelled', internalNotes: 'Payment not completed — slot released automatically.' },
+        });
+        if (expired?.count) strapi.log.info(`[booking] released ${expired.count} unpaid hold(s)`);
+      } catch (error) {
+        strapi.log.warn('[booking] hold release failed: ' + (error as Error).message);
+      }
+    };
+    setInterval(releaseHolds, 10 * 60_000).unref();
   },
 };

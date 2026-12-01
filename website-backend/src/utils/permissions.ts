@@ -3,7 +3,7 @@
  * by the frontend. Runs on every bootstrap but skips actions already granted.
  *
  * READ  — pages, services, products, testimonials, blog (no auth required)
- * CREATE — form submissions only (booking, contact, newsletter)
+ * CREATE — form submissions only (contact, newsletter)
  */
 
 const PUBLIC_PERMISSIONS = [
@@ -27,8 +27,16 @@ const PUBLIC_PERMISSIONS = [
   'api::blog-post.blog-post.findOne',
   'api::blog-category.blog-category.find',
   'api::blog-category.blog-category.findOne',
+  'api::event.event.find',
+  'api::event.event.findOne',
+  'api::offer.offer.find',
+  'api::offer.offer.findOne',
+  'api::lead-magnet.lead-magnet.find',
+  'api::lead-magnet.lead-magnet.findOne',
+  'api::programme.programme.find',
+  'api::programme.programme.findOne',
   // ── Form submissions (write only, no read) ───────────────────────────────
-  'api::booking-submission.booking-submission.create',
+  // (bookings go through POST /api/booking/reserve — a custom, auth-free route)
   'api::contact-submission.contact-submission.create',
   'api::newsletter-subscriber.newsletter-subscriber.create',
 ];

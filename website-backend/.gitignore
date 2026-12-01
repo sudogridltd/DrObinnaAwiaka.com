@@ -129,3 +129,5 @@ dist
 build
 .strapi-updater.json
 .strapi-cloud.json
+# seeder bookkeeping (server-local)
+database/seeds/.seed-state.json

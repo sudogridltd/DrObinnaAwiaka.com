@@ -1,0 +1,71 @@
+{
+  "kind": "collectionType",
+  "collectionName": "lead_magnets",
+  "info": {
+    "singularName": "lead-magnet",
+    "pluralName": "lead-magnets",
+    "displayName": "Lead Magnet",
+    "description": "Free resource given in exchange for a name and email"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "headline": {
+      "type": "string"
+    },
+    "description": {
+      "type": "text"
+    },
+    "bullets": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.text-item"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "private": true,
+      "allowedTypes": [
+        "files",
+        "images",
+        "videos",
+        "audios"
+      ]
+    },
+    "accessUrl": {
+      "type": "string",
+      "private": true
+    },
+    "ctaLabel": {
+      "type": "string",
+      "default": "Send it to me"
+    },
+    "successMessage": {
+      "type": "text",
+      "default": "It's on its way to your inbox. You can also download it below."
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}

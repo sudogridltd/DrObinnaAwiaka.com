@@ -1,0 +1,87 @@
+{
+  "kind": "collectionType",
+  "collectionName": "programmes",
+  "info": {
+    "singularName": "programme",
+    "pluralName": "programmes",
+    "displayName": "Programme (Xhale)",
+    "description": "Retreat programmes run in batches with a seat quota (e.g. Xhale for Singles)"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "brand": {
+      "type": "string",
+      "default": "Xhale"
+    },
+    "group": {
+      "type": "string",
+      "required": true,
+      "description": "Who it is for, e.g. Singles, Married, Boys, Girls, Executives"
+    },
+    "tagline": {
+      "type": "string",
+      "description": "Shown on the share card, e.g. Scan to get married"
+    },
+    "summary": {
+      "type": "text"
+    },
+    "description": {
+      "type": "blocks"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "accentColor": {
+      "type": "string",
+      "default": "#2BB3A3",
+      "regex": "^#[0-9a-fA-F]{6}$"
+    },
+    "registrationOpen": {
+      "type": "boolean",
+      "default": true,
+      "description": "Switches off by itself when the current batch is full. Turn on again after setting the next batch."
+    },
+    "currentBatch": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::event.event",
+      "description": "The batch people register for now (an Event with date, venue, price and capacity)"
+    },
+    "batches": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::event.event",
+      "mappedBy": "programme"
+    },
+    "questions": {
+      "type": "component",
+      "repeatable": true,
+      "component": "programme.question"
+    },
+    "order": {
+      "type": "integer",
+      "default": 0
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}

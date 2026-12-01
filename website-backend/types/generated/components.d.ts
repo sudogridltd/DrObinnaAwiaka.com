@@ -1,5 +1,47 @@
 import type { Schema, Struct } from '@strapi/strapi';
 
+export interface BookingBlockedDate extends Struct.ComponentSchema {
+  collectionName: 'components_booking_blocked_dates';
+  info: {
+    description: 'A date with no bookings (holiday, travel, conference)';
+    displayName: 'Blocked Date';
+    icon: 'cross';
+  };
+  attributes: {
+    date: Schema.Attribute.Date & Schema.Attribute.Required;
+    reason: Schema.Attribute.String;
+  };
+}
+
+export interface BookingOpeningHours extends Struct.ComponentSchema {
+  collectionName: 'components_booking_opening_hours';
+  info: {
+    description: 'A block of time on a weekday when sessions can be booked (24h, e.g. 09:00\u201317:00)';
+    displayName: 'Opening Hours';
+    icon: 'clock';
+  };
+  attributes: {
+    day: Schema.Attribute.Enumeration<
+      [
+        'Sunday',
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+      ]
+    > &
+      Schema.Attribute.Required;
+    end: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'17:00'>;
+    start: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'09:00'>;
+  };
+}
+
 export interface NavigationNavItem extends Struct.ComponentSchema {
   collectionName: 'components_navigation_nav_items';
   info: {
@@ -12,6 +54,23 @@ export interface NavigationNavItem extends Struct.ComponentSchema {
     label: Schema.Attribute.String & Schema.Attribute.Required;
     order: Schema.Attribute.Integer;
     url: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
+export interface ProgrammeQuestion extends Struct.ComponentSchema {
+  collectionName: 'components_programme_questions';
+  info: {
+    description: 'A question asked when someone registers';
+    displayName: 'Registration Question';
+    icon: 'question';
+  };
+  attributes: {
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    options: Schema.Attribute.Text;
+    required: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    type: Schema.Attribute.Enumeration<['short-text', 'long-text', 'choice']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'short-text'>;
   };
 }
 
@@ -153,7 +212,7 @@ export interface SharedOrderItem extends Struct.ComponentSchema {
   };
   attributes: {
     lineTotal: Schema.Attribute.Decimal & Schema.Attribute.Required;
-    product: Schema.Attribute.Relation<'oneToOne', 'api::product.product'>;
+    product: Schema.Attribute.Relation<'manyToOne', 'api::product.product'>;
     productSlug: Schema.Attribute.String;
     productTitle: Schema.Attribute.String & Schema.Attribute.Required;
     quantity: Schema.Attribute.Integer &
@@ -267,7 +326,10 @@ export interface SharedTextItem extends Struct.ComponentSchema {
 declare module '@strapi/strapi' {
   export module Public {
     export interface ComponentSchemas {
+      'booking.blocked-date': BookingBlockedDate;
+      'booking.opening-hours': BookingOpeningHours;
       'navigation.nav-item': NavigationNavItem;
+      'programme.question': ProgrammeQuestion;
       'sections.hero': SectionsHero;
       'shared.award': SharedAward;
       'shared.book': SharedBook;

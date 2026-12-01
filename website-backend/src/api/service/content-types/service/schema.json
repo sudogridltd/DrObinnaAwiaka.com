@@ -46,7 +46,9 @@
       "type": "media",
       "multiple": false,
       "required": false,
-      "allowedTypes": ["images"]
+      "allowedTypes": [
+        "images"
+      ]
     },
     "features": {
       "type": "component",
@@ -101,6 +103,15 @@
           "visible": false
         }
       }
+    },
+    "durationMinutes": {
+      "type": "integer",
+      "default": 60,
+      "min": 5
+    },
+    "bookable": {
+      "type": "boolean",
+      "default": true
     }
   }
 }

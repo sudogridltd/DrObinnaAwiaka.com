@@ -41,7 +41,15 @@
     },
     "status": {
       "type": "enumeration",
-      "enum": ["pending", "payment_pending", "confirmed", "cancelled", "completed", "no-show"],
+      "enum": [
+        "pending",
+        "payment_pending",
+        "confirmed",
+        "rescheduled",
+        "cancelled",
+        "completed",
+        "no-show"
+      ],
       "default": "pending"
     },
     "internalNotes": {
@@ -66,6 +74,34 @@
           "visible": false
         }
       }
+    },
+    "service": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::service.service"
+    },
+    "startAt": {
+      "type": "datetime"
+    },
+    "endAt": {
+      "type": "datetime"
+    },
+    "amount": {
+      "type": "decimal"
+    },
+    "holdExpiresAt": {
+      "type": "datetime",
+      "pluginOptions": {
+        "content-manager": {
+          "visible": false
+        }
+      }
+    },
+    "sessionCredit": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::session-credit.session-credit",
+      "mappedBy": "booking"
     }
   }
 }
