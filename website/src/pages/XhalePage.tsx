@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import HCaptcha, { type HCaptchaRef } from "@/components/ui/h-captcha";
 import { useTheme } from "@/components/ThemeProvider";
 import ShareCard from "@/components/xhale/ShareCard";
+import Breadcrumb from "@/components/ui/breadcrumb";
 import { renderBlocks } from "@/lib/blocks";
 import {
   formatNaira,
@@ -69,7 +70,7 @@ export function XhaleListPage({ programmes }: { programmes: StrapiProgramme[] })
   );
 }
 
-export function ProgrammePage({ programme }: { programme: StrapiProgramme }) {
+export function ProgrammePage({ programme, others = [] }: { programme: StrapiProgramme; others?: StrapiProgramme[] }) {
   const [status, setStatus] = useState<ProgrammeStatus | null>(null);
   const [loadError, setLoadError] = useState("");
   const [form, setForm] = useState({ name: "", email: "", phone: "" });
@@ -125,7 +126,13 @@ export function ProgrammePage({ programme }: { programme: StrapiProgramme }) {
 
   return (
     <>
-      <section className="py-16 md:py-24 bg-gradient-to-b from-primary/5 to-background">
+      <section className="pt-6 pb-16 md:pb-24 bg-gradient-to-b from-primary/5 to-background">
+        <div className="max-w-6xl mx-auto px-6">
+          <Breadcrumb
+            className="mb-10 md:mb-14"
+            items={[{ label: "Home", href: "/" }, { label: brand, href: "/xhale" }, { label: `for ${programme.group}` }]}
+          />
+        </div>
         <div className="max-w-6xl mx-auto px-6 text-center">
           <p className="text-sm font-bold tracking-[0.4em] text-primary mb-3">{brand.toUpperCase()}</p>
           <h1 className="text-4xl md:text-6xl font-bold mb-4">for {programme.group}</h1>
@@ -258,6 +265,36 @@ export function ProgrammePage({ programme }: { programme: StrapiProgramme }) {
           </aside>
         </div>
       </section>
+      {others.length > 0 && (
+        <section className="py-16 bg-secondary/50">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div>
+                <p className="text-xs font-medium text-primary uppercase tracking-wider mb-2">{brand}</p>
+                <h2 className="text-2xl md:text-3xl font-bold">Other {brand} retreats</h2>
+                <p className="text-muted-foreground mt-1">Know someone in a different season of life? Share their card.</p>
+              </div>
+              <Button asChild variant="outline"><a href="/xhale">All groups <ArrowRight className="h-4 w-4 ml-2" /></a></Button>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+              {others.slice(0, 4).map((p) => (
+                <a key={p.slug} href={`/xhale/${p.slug}`} className="group space-y-2">
+                  <img
+                    src={programmeShare(p).cardUrl}
+                    alt={`${p.title} invite card`}
+                    className="w-full rounded-xl border border-border group-hover:border-primary/50 transition-colors"
+                    loading="lazy"
+                    width={1080}
+                    height={1350}
+                  />
+                  <p className="font-semibold group-hover:text-primary transition-colors">{p.title}</p>
+                  {p.tagline && <p className="text-sm text-muted-foreground">{p.tagline}</p>}
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }
