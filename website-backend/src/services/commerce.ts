@@ -27,10 +27,13 @@ export interface CustomerInfo {
 }
 
 export class CheckoutError extends Error {
-  constructor(message: string, public status = 400) {
+  constructor(message: string, public status = 400, public details?: Record<string, unknown>) {
     super(message);
   }
 }
+
+/** More than one per order only makes sense for session products, or when switched on. */
+export const allowsQuantity = (p: any) => !!(p?.allowMultiple || p?.grantsSession);
 
 /** How long an unpaid order keeps an event seat / offer unit reserved. */
 const RESERVATION_MINUTES = 30;

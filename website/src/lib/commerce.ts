@@ -18,8 +18,9 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   if (!res.ok) {
     const msg = body?.error?.message || `Request failed (${res.status})`;
-    const err = new Error(msg) as Error & { status?: number };
+    const err = new Error(msg) as Error & { status?: number; details?: unknown };
     err.status = res.status;
+    err.details = body?.error?.details;
     throw err;
   }
   return body as T;
@@ -99,8 +100,17 @@ export interface CheckoutResult {
   authorizationUrl: string | null;
 }
 
-export const checkoutProducts = (items: Array<{ productId: string; quantity: number }>, customer: CustomerDetails) =>
-  post<CheckoutResult>('/checkout', { type: 'product', items, customer });
+export const checkoutProducts = (
+  items: Array<{ productId: string; quantity: number }>,
+  customer: CustomerDetails,
+  confirmRepurchase = false
+) => post<CheckoutResult>('/checkout', { type: 'product', items, customer, confirmRepurchase });
+
+/** Products the server says this email already owns (409 ALREADY_OWNED), else null. */
+export function alreadyOwned(err: unknown): Array<{ productId: string; slug: string; title: string }> | null {
+  const e = err as { details?: { code?: string; products?: Array<{ productId: string; slug: string; title: string }> } };
+  return e?.details?.code === 'ALREADY_OWNED' ? e.details.products ?? [] : null;
+}
 
 export const checkoutEvent = (event: string, customer: CustomerDetails) =>
   post<CheckoutResult>('/checkout', { type: 'event', event, customer });

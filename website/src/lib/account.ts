@@ -76,6 +76,7 @@ export const account = {
   verify: (email: string, code: string) => post<{ ok: true; email: string }>('/account/verify', { email, code }),
   logout: () => post<{ ok: true }>('/account/logout', {}),
   me: () => call<{ email: string | null }>('/account/me'),
+  owned: () => call<{ email: string | null; slugs: string[] }>('/account/owned'),
   library: () => call<Library>('/account/library'),
   item: (slug: string) => call<LibraryItem>(`/account/items/${encodeURIComponent(slug)}`),
   setDone: (product: string, lesson: string, done: boolean) =>
