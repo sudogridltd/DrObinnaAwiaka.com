@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { usePageContext } from "vike-react/usePageContext";
-import { CheckCircle, Download, ExternalLink, CalendarCheck, Loader2, Users, AlertCircle, CalendarDays } from "lucide-react";
+import { CheckCircle, Download, ExternalLink, CalendarCheck, Loader2, Users, AlertCircle, CalendarDays, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCart } from "@/lib/cart";
@@ -232,6 +232,19 @@ export default function CheckoutSuccessPage() {
                   </p>
                 )
               )}
+            </CardContent>
+          </Card>
+        )}
+
+        {(view.type === "product" || view.offer?.download || view.offer?.accessUrl) && (
+          <Card className="bg-card border-primary/30">
+            <CardContent className="p-6 text-center space-y-3">
+              <BookOpen className="h-8 w-8 text-primary mx-auto" />
+              <h2 className="font-semibold text-lg">It's all in your library</h2>
+              <p className="text-sm text-muted-foreground">
+                Courses, ebooks and resources live in your library. Come back any time — sign in with {view.customerEmail} and a one-time code.
+              </p>
+              <Button asChild size="lg"><a href={view.libraryUrl}>Open my library</a></Button>
             </CardContent>
           </Card>
         )}

@@ -1,0 +1,42 @@
+{
+  "kind": "collectionType",
+  "collectionName": "account_sessions",
+  "info": {
+    "singularName": "account-session",
+    "pluralName": "account-sessions",
+    "displayName": "Account Session",
+    "description": "Signed-in library sessions"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": false
+    },
+    "content-type-builder": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "tokenHash": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "email": {
+      "type": "email",
+      "required": true
+    },
+    "expiresAt": {
+      "type": "datetime",
+      "required": true
+    },
+    "lastSeenAt": {
+      "type": "datetime"
+    },
+    "userAgent": {
+      "type": "string"
+    }
+  }
+}

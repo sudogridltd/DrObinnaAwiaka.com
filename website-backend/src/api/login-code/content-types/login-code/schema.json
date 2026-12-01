@@ -1,0 +1,42 @@
+{
+  "kind": "collectionType",
+  "collectionName": "login_codes",
+  "info": {
+    "singularName": "login-code",
+    "pluralName": "login-codes",
+    "displayName": "Login Code",
+    "description": "Email sign-in codes"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": false
+    },
+    "content-type-builder": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "email": {
+      "type": "email",
+      "required": true
+    },
+    "codeHash": {
+      "type": "string",
+      "required": true
+    },
+    "expiresAt": {
+      "type": "datetime",
+      "required": true
+    },
+    "attempts": {
+      "type": "integer",
+      "default": 0
+    },
+    "usedAt": {
+      "type": "datetime"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "collectionName": "components_library_assets",
+  "info": {
+    "displayName": "Library Item",
+    "icon": "file",
+    "description": "A file or link the buyer gets: audio track, PDF, worksheet, video or link"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "kind": {
+      "type": "enumeration",
+      "enum": [
+        "audio",
+        "pdf",
+        "worksheet",
+        "video",
+        "link",
+        "file"
+      ],
+      "default": "pdf",
+      "required": true
+    },
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "files",
+        "images",
+        "videos",
+        "audios"
+      ]
+    },
+    "url": {
+      "type": "string",
+      "description": "Use instead of a file for links (e.g. a Google Drive or Zoom recording)"
+    },
+    "durationMinutes": {
+      "type": "integer",
+      "min": 0
+    },
+    "description": {
+      "type": "text"
+    }
+  }
+}

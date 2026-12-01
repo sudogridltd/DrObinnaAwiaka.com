@@ -30,6 +30,7 @@ const DEFAULT_FOOTER_LINKS = [
   { label: "Blog", url: "/blog" },
   { label: "Events", url: "/events" },
   { label: "Xhale Retreats", url: "/xhale" },
+  { label: "My Library", url: "/account" },
   { label: "Shop", url: "/shop" },
   { label: "Book a Session", url: "/booking" },
   { label: "Contact", url: "/contact" },

@@ -100,9 +100,110 @@ async function publishXhaleGroups(strapi: any) {
   strapi.log.info(`[migrations] Xhale groups published: ${published}`);
 }
 
+/** 2026-12: library access for orders paid before the library existed. */
+async function libraryAccessForPastOrders(strapi: any) {
+  const { grantForOrder } = await import('../services/library');
+  const orders = (await strapi.documents('api::order.order').findMany({
+    filters: { status: 'paid', paymentType: { $in: ['product', 'offer'] } },
+    populate: { items: { populate: ['product'] }, offer: { populate: ['product'] }, customer: true },
+    limit: 10000,
+  })) as any[];
+  for (const order of orders) await grantForOrder(strapi, order, order.customer?.documentId);
+  strapi.log.info(`[migrations] library access granted for ${orders.length} past order(s)`);
+}
+
+/** Upload a file from database/seeds/samples once; reuse it if already in the media library. */
+async function sampleMedia(strapi: any, name: string): Promise<number | null> {
+  const filepath = path.join(process.cwd(), 'database', 'seeds', 'samples', name);
+  if (!fs.existsSync(filepath)) return null;
+  const existing = await strapi.db.query('plugin::upload.file').findOne({ where: { name } });
+  if (existing) return existing.id;
+  const mime: Record<string, string> = { pdf: 'application/pdf', mp3: 'audio/mpeg', mp4: 'video/mp4' };
+  const ext = name.split('.').pop() as string;
+  const [file] = await strapi.plugin('upload').service('upload').upload({
+    data: { fileInfo: { name, alternativeText: name } },
+    files: { filepath, originalFilename: name, mimetype: mime[ext] ?? 'application/octet-stream', size: fs.statSync(filepath).size },
+  });
+  return file?.id ?? null;
+}
+
+/**
+ * 2026-12: sample content for every shop item (course lessons, ebook PDF,
+ * resource audio/worksheets, bundle contents) so the purchase → library flow
+ * works end to end. Only products with no content yet are filled; replace the
+ * samples with the real material in Strapi.
+ */
+async function shopSampleContent(strapi: any) {
+  let samples: Record<string, any> = {};
+  try {
+    samples = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'database', 'seeds', 'shop-samples.json'), 'utf8'));
+  } catch {
+    return;
+  }
+  let filled = 0;
+  for (const [slug, sample] of Object.entries(samples)) {
+    const draft = (await strapi.documents('api::product.product').findFirst({
+      filters: { slug },
+      status: 'draft',
+      populate: ['modules', 'assets', 'downloadFile', 'bundleItems'],
+    })) as any;
+    if (!draft) continue;
+    if (draft.modules?.length || draft.assets?.length || draft.downloadFile || draft.bundleItems?.length || draft.accessUrl) continue;
+
+    const data: Record<string, unknown> = {};
+    if (sample.libraryNote && !draft.libraryNote) data.libraryNote = sample.libraryNote;
+    if (sample.downloadFile) data.downloadFile = await sampleMedia(strapi, sample.downloadFile);
+    if (sample.readOnline !== undefined) data.readOnline = sample.readOnline;
+    if (sample.modules) {
+      data.modules = [];
+      for (const m of sample.modules) {
+        const lessons = [];
+        for (const l of m.lessons) {
+          lessons.push({
+            title: l.title,
+            notes: l.notes,
+            durationMinutes: l.durationMinutes,
+            isPreview: !!l.isPreview,
+            ...(l.video ? { video: await sampleMedia(strapi, l.video) } : {}),
+            ...(l.attachment ? { attachment: await sampleMedia(strapi, l.attachment) } : {}),
+          });
+        }
+        (data.modules as any[]).push({ title: m.title, lessons });
+      }
+    }
+    if (sample.assets) {
+      data.assets = [];
+      for (const a of sample.assets) {
+        (data.assets as any[]).push({
+          title: a.title,
+          kind: a.kind,
+          description: a.description,
+          durationMinutes: a.durationMinutes,
+          ...(a.file ? { file: await sampleMedia(strapi, a.file) } : {}),
+          ...(a.url ? { url: a.url } : {}),
+        });
+      }
+    }
+    if (sample.bundleItems) {
+      const items = (await strapi.documents('api::product.product').findMany({
+        filters: { slug: { $in: sample.bundleItems } },
+        status: 'draft',
+        fields: ['documentId'],
+      })) as any[];
+      data.bundleItems = items.map((i) => ({ documentId: i.documentId }));
+    }
+    await strapi.documents('api::product.product').update({ documentId: draft.documentId, data });
+    await strapi.documents('api::product.product').publish({ documentId: draft.documentId });
+    filled++;
+  }
+  strapi.log.info(`[migrations] shop sample content added to ${filled} product(s)`);
+}
+
 const MIGRATIONS: Array<{ id: string; run: (strapi: any) => Promise<void> }> = [
   { id: '2026-12-01-naira-prices-and-bookable-services', run: nairaAndBookableServices },
   { id: '2026-12-01-publish-xhale-groups', run: publishXhaleGroups },
+  { id: '2026-12-01-shop-sample-content', run: shopSampleContent },
+  { id: '2026-12-01-library-access-for-past-orders', run: libraryAccessForPastOrders },
 ];
 
 export async function runDataMigrations(strapi: any) {

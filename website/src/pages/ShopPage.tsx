@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,7 @@ import { IMAGES } from "@/lib/images";
 import { getStrapiMediaUrl } from "@/lib/strapi";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/commerce";
+import { account, type Outline } from "@/lib/account";
 import type { StrapiProduct, StrapiProductCategory } from "@/types/strapi";
 
 const CATEGORY_ICONS: Record<StrapiProductCategory, React.ElementType> = {
@@ -56,6 +57,11 @@ function ProductDetailDialog({
   imageUrl: string;
 }) {
   const cart = useCart();
+  const [outline, setOutline] = useState<Outline | null>(null);
+  useEffect(() => {
+    setOutline(null);
+    if (open && product?.slug) account.outline(product.slug).then(setOutline).catch(() => setOutline(null));
+  }, [open, product?.slug]);
   if (!product) return null;
   const Icon = CATEGORY_ICONS[product.category] ?? BookOpen;
   const features = product.features?.map(f => f.text) ?? [];
@@ -113,6 +119,7 @@ function ProductDetailDialog({
               </ul>
             </div>
           )}
+          {outline && <WhatsIncluded outline={outline} />}
           <div className="flex items-center justify-between pt-4 border-t border-border">
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-bold text-primary">{formatNaira(product.price)}</span>
@@ -141,6 +148,55 @@ function ProductDetailDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function WhatsIncluded({ outline }: { outline: Outline }) {
+  const lessons = outline.modules.reduce((n, m) => n + m.lessons.length, 0);
+  const minutes = outline.modules.reduce((n, m) => n + m.lessons.reduce((x, l) => x + (l.durationMinutes ?? 0), 0), 0);
+  return (
+    <div className="rounded-xl bg-secondary/60 p-4 space-y-3 text-sm">
+      <p className="font-semibold">You get</p>
+      {outline.kind === "course" && outline.modules.length > 0 && (
+        <>
+          <p className="text-muted-foreground">
+            {outline.modules.length} modules · {lessons} lessons{minutes ? ` · about ${minutes} min` : ""} — watch in your library, track your progress.
+          </p>
+          <ol className="space-y-1.5 list-decimal pl-5">
+            {outline.modules.map((m) => (
+              <li key={m.title}>
+                <span className="font-medium">{m.title}</span>
+                <span className="text-muted-foreground"> — {m.lessons.map((l) => l.title + (l.preview ? " (preview)" : "")).join(", ")}</span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      {outline.kind === "ebook" && outline.hasDownload && (
+        <p className="text-muted-foreground">PDF ebook — {outline.readOnline ? "read online in your library or download it" : "download it from your library"}.</p>
+      )}
+      {outline.assets.length > 0 && (
+        <ul className="space-y-1">
+          {outline.assets.map((a) => (
+            <li key={a.title} className="flex justify-between gap-3">
+              <span>{a.title}</span>
+              <span className="text-muted-foreground capitalize">{a.kind}{a.durationMinutes ? ` · ${a.durationMinutes} min` : ""}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {outline.bundleItems.length > 0 && (
+        <ul className="space-y-1">
+          {outline.bundleItems.map((b) => (
+            <li key={b.slug} className="flex justify-between gap-3">
+              <span>{b.title}</span>
+              <span className="text-muted-foreground capitalize">{b.category}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-muted-foreground">Instant access after payment, and any time later in My Library (sign in with your email).</p>
+    </div>
   );
 }
 

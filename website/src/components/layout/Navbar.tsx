@@ -11,6 +11,7 @@ import {
   CalendarCheck,
   CalendarDays,
   ShoppingCart,
+  UserRound,
   ShoppingBag,
   MessageSquare,
   ArrowRight,
@@ -97,6 +98,9 @@ export default function Navbar() {
               <Moon className="h-5 w-5" />
             )}
           </Button>
+          <Button asChild variant="ghost" size="icon" aria-label="My library">
+            <a href="/account"><UserRound className="h-5 w-5" /></a>
+          </Button>
           {cartButton}
           <Button asChild>
             <a href="/booking">Book Now</a>
@@ -105,6 +109,9 @@ export default function Navbar() {
 
         {/* Mobile Nav */}
         <div className="flex items-center gap-1 lg:hidden">
+        <Button asChild variant="ghost" size="icon" aria-label="My library">
+          <a href="/account"><UserRound className="h-5 w-5" /></a>
+        </Button>
         {cartButton}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild className="lg:hidden">
