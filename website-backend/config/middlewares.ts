@@ -21,7 +21,10 @@ const config: Core.Config.Middlewares = [
     name: 'strapi::cors',
     config: {
       enabled: true,
-      headers: '*',
+      // explicit list: browsers ignore '*' when credentials are allowed
+      headers: ['Content-Type', 'Authorization', 'Accept', 'Origin', 'Range'],
+      // the library sign-in cookie is sent with fetch(..., { credentials: 'include' })
+      credentials: true,
       origin: [
         'http://localhost:5173', // Vite dev server
         'http://localhost:4173', // Vite preview

@@ -1,0 +1,158 @@
+{
+  "purpose-mastery": {
+    "libraryNote": "Start with Module 1 and keep the workbook open beside you. One lesson a day works well — mark each one done as you go.",
+    "modules": [
+      {
+        "title": "Module 1 — Your story so far",
+        "lessons": [
+          {
+            "title": "Welcome: how this course works",
+            "notes": "Watch this short welcome, then download the workbook from the next lesson.\n\nEach lesson ends with one small exercise. Do it before moving on.",
+            "durationMinutes": 5,
+            "video": "sample-lesson.mp4",
+            "isPreview": true
+          },
+          {
+            "title": "Mapping your high points",
+            "notes": "List three moments when you felt most alive. In the workbook, note what they have in common: the people, the kind of work, the setting.",
+            "durationMinutes": 12,
+            "attachment": "purpose-mastery-workbook.pdf"
+          }
+        ]
+      },
+      {
+        "title": "Module 2 — Your values",
+        "lessons": [
+          {
+            "title": "Finding your core values",
+            "notes": "Pick ten values that matter to you, then narrow them to five. Rank them honestly — not how you wish you lived, how you actually choose.",
+            "durationMinutes": 15,
+            "video": "sample-lesson.mp4"
+          },
+          {
+            "title": "Values in your calendar",
+            "notes": "Look at last week's calendar. Mark each block with the value it served. What is missing?",
+            "durationMinutes": 10
+          }
+        ]
+      },
+      {
+        "title": "Module 3 — Your purpose statement",
+        "lessons": [
+          {
+            "title": "Drafting your purpose statement",
+            "notes": "Use the frame: *I exist to ___ for ___ so that ___.* Write three versions, then keep the one that gives you energy when you read it aloud.",
+            "durationMinutes": 14,
+            "video": "sample-lesson.mp4"
+          },
+          {
+            "title": "Living it for 30 days",
+            "notes": "Choose one weekly action that expresses your statement. Put it in your calendar for the next four weeks.",
+            "durationMinutes": 8
+          }
+        ]
+      }
+    ]
+  },
+  "leadership-blueprint": {
+    "libraryNote": "Work through the modules in order and fill in the 90-day worksheet at the end.",
+    "modules": [
+      {
+        "title": "Module 1 — Leading yourself first",
+        "lessons": [
+          {
+            "title": "The leader you want to be",
+            "notes": "Describe a leader you admire in five words. Which of those words already describes you?",
+            "durationMinutes": 10,
+            "video": "sample-lesson.mp4",
+            "isPreview": true
+          },
+          {
+            "title": "Energy and focus audit",
+            "notes": "Track your energy for three days. Protect your two best hours for your most important work.",
+            "durationMinutes": 12
+          }
+        ]
+      },
+      {
+        "title": "Module 2 — Leading others",
+        "lessons": [
+          {
+            "title": "Clear expectations",
+            "notes": "Write down what success looks like for each person on your team. Share it with them this week.",
+            "durationMinutes": 15,
+            "video": "sample-lesson.mp4"
+          },
+          {
+            "title": "Your 90-day plan",
+            "notes": "Complete the worksheet: one habit, one accountability partner, one monthly measure.",
+            "durationMinutes": 10,
+            "attachment": "leadership-blueprint-worksheet.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  "breakthrough-journal": {
+    "libraryNote": "Read it online or download it to print. One prompt each morning, ten minutes.",
+    "downloadFile": "breakthrough-journal.pdf",
+    "readOnline": true
+  },
+  "mindset-reset": {
+    "libraryNote": "Listen to the reset audio first, then work through the workbook. Keep the checklist where you'll see it each morning.",
+    "assets": [
+      {
+        "title": "Reset meditation (audio)",
+        "kind": "audio",
+        "file": "meditation-1-calm-breath.mp3",
+        "durationMinutes": 1,
+        "description": "A short breathing reset to start the toolkit."
+      },
+      {
+        "title": "Mindset Reset workbook",
+        "kind": "pdf",
+        "file": "mindset-reset-workbook.pdf",
+        "description": "Notice, question and replace the thoughts that keep you stuck."
+      },
+      {
+        "title": "Daily reset checklist",
+        "kind": "worksheet",
+        "file": "mindset-reset-checklist.pdf",
+        "description": "Print it and tick it off each morning."
+      }
+    ]
+  },
+  "guided-meditation": {
+    "libraryNote": "Use headphones and find a quiet spot. Start with track 1.",
+    "assets": [
+      {
+        "title": "1. Calm breath",
+        "kind": "audio",
+        "file": "meditation-1-calm-breath.mp3",
+        "durationMinutes": 1
+      },
+      {
+        "title": "2. Clarity",
+        "kind": "audio",
+        "file": "meditation-2-clarity.mp3",
+        "durationMinutes": 1
+      },
+      {
+        "title": "3. Gratitude",
+        "kind": "audio",
+        "file": "meditation-3-gratitude.mp3",
+        "durationMinutes": 1
+      }
+    ]
+  },
+  "complete-transformation": {
+    "libraryNote": "Your bundle unlocks everything below — each item also appears on its own in your library.",
+    "bundleItems": [
+      "purpose-mastery",
+      "leadership-blueprint",
+      "breakthrough-journal",
+      "mindset-reset",
+      "guided-meditation"
+    ]
+  }
+}

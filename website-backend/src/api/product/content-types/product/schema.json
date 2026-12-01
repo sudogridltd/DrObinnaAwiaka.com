@@ -111,6 +111,33 @@
       "type": "relation",
       "relation": "manyToOne",
       "target": "api::offer.offer"
+    },
+    "modules": {
+      "type": "component",
+      "repeatable": true,
+      "component": "course.module",
+      "private": true
+    },
+    "assets": {
+      "type": "component",
+      "repeatable": true,
+      "component": "library.asset",
+      "private": true
+    },
+    "bundleItems": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::product.product",
+      "description": "For bundles: every product the bundle unlocks"
+    },
+    "readOnline": {
+      "type": "boolean",
+      "default": true,
+      "description": "Ebooks: let buyers read the PDF in the browser as well as download it"
+    },
+    "libraryNote": {
+      "type": "text",
+      "description": "Shown to buyers in their library (how to use this, what to do first)"
     }
   }
 }

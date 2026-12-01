@@ -42,6 +42,70 @@ export interface BookingOpeningHours extends Struct.ComponentSchema {
   };
 }
 
+export interface CourseLesson extends Struct.ComponentSchema {
+  collectionName: 'components_course_lessons';
+  info: {
+    description: 'One lesson: video (link or upload), notes and an optional attachment';
+    displayName: 'Lesson';
+    icon: 'play';
+  };
+  attributes: {
+    attachment: Schema.Attribute.Media<'files' | 'images' | 'audios'>;
+    durationMinutes: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    isPreview: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    notes: Schema.Attribute.RichText;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    video: Schema.Attribute.Media<'videos'>;
+    videoUrl: Schema.Attribute.String;
+  };
+}
+
+export interface CourseModule extends Struct.ComponentSchema {
+  collectionName: 'components_course_modules';
+  info: {
+    description: 'A section of a course with its lessons';
+    displayName: 'Course Module';
+    icon: 'layer';
+  };
+  attributes: {
+    lessons: Schema.Attribute.Component<'course.lesson', true>;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
+export interface LibraryAsset extends Struct.ComponentSchema {
+  collectionName: 'components_library_assets';
+  info: {
+    description: 'A file or link the buyer gets: audio track, PDF, worksheet, video or link';
+    displayName: 'Library Item';
+    icon: 'file';
+  };
+  attributes: {
+    description: Schema.Attribute.Text;
+    durationMinutes: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    file: Schema.Attribute.Media<'files' | 'images' | 'videos' | 'audios'>;
+    kind: Schema.Attribute.Enumeration<
+      ['audio', 'pdf', 'worksheet', 'video', 'link', 'file']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'pdf'>;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    url: Schema.Attribute.String;
+  };
+}
+
 export interface NavigationNavItem extends Struct.ComponentSchema {
   collectionName: 'components_navigation_nav_items';
   info: {
@@ -328,6 +392,9 @@ declare module '@strapi/strapi' {
     export interface ComponentSchemas {
       'booking.blocked-date': BookingBlockedDate;
       'booking.opening-hours': BookingOpeningHours;
+      'course.lesson': CourseLesson;
+      'course.module': CourseModule;
+      'library.asset': LibraryAsset;
       'navigation.nav-item': NavigationNavItem;
       'programme.question': ProgrammeQuestion;
       'sections.hero': SectionsHero;

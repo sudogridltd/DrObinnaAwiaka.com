@@ -1,0 +1,51 @@
+{
+  "kind": "collectionType",
+  "collectionName": "entitlements",
+  "info": {
+    "singularName": "entitlement",
+    "pluralName": "entitlements",
+    "displayName": "Library Access",
+    "description": "What each buyer can open in their library (granted by purchases; add one by hand to give access)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "email": {
+      "type": "email",
+      "required": true
+    },
+    "product": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::product.product"
+    },
+    "customer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::customer.customer"
+    },
+    "order": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::order.order"
+    },
+    "source": {
+      "type": "enumeration",
+      "enum": [
+        "purchase",
+        "bundle",
+        "offer",
+        "gift"
+      ],
+      "default": "purchase"
+    },
+    "progress": {
+      "type": "json"
+    },
+    "lastOpenedAt": {
+      "type": "datetime"
+    }
+  }
+}
