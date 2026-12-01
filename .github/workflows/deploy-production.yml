@@ -17,6 +17,9 @@
 #   SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS,
 #   SMTP_FROM_EMAIL, SMTP_FROM_NAME, SMTP_REPLY_TO, ADMIN_NOTIFY_EMAIL
 #   TERMII_API_KEY, TERMII_SENDER_ID, STRAPI_API_TOKEN
+#   PUBLIC_SITE_URL  the one public address (site + /admin + /api), e.g.
+#                    https://drobinnaawiaka.com → Strapi PUBLIC_URL and the
+#                    site's VITE_STRAPI_URL
 #
 # Required GitHub Secrets (same server/credentials as the ODORBN website):
 #   DEPLOY_SSH_KEY   private key whose public half is in root's authorized_keys
@@ -104,13 +107,16 @@ jobs:
           TERMII_API_KEY: ${{ secrets.TERMII_API_KEY || vars.TERMII_API_KEY }}
           TERMII_SENDER_ID: ${{ secrets.TERMII_SENDER_ID || vars.TERMII_SENDER_ID }}
           STRAPI_API_TOKEN: ${{ secrets.STRAPI_API_TOKEN || vars.STRAPI_API_TOKEN }}
+          PUBLIC_SITE_URL: ${{ secrets.PUBLIC_SITE_URL || vars.PUBLIC_SITE_URL }}
         run: |
           node deploy/merge-env.js website-backend/.env.server \
             PAYSTACK_SECRET_KEY PAYSTACK_CURRENCY HCAPTCHA_SECRET_KEY \
             SMTP_HOST SMTP_PORT SMTP_SECURE SMTP_USER SMTP_PASS SMTP_FROM_EMAIL SMTP_FROM_NAME SMTP_REPLY_TO \
-            ADMIN_NOTIFY_EMAIL TERMII_API_KEY TERMII_SENDER_ID STRAPI_API_TOKEN
+            ADMIN_NOTIFY_EMAIL TERMII_API_KEY TERMII_SENDER_ID STRAPI_API_TOKEN \
+            PUBLIC_URL=PUBLIC_SITE_URL FRONTEND_URL=PUBLIC_SITE_URL
           node deploy/merge-env.js website/.env.server \
-            VITE_PAYSTACK_PUBLIC_KEY=PAYSTACK_PUBLIC_KEY VITE_HCAPTCHA_SITE_KEY=HCAPTCHA_SITE_KEY VITE_STRAPI_API_TOKEN=STRAPI_API_TOKEN
+            VITE_PAYSTACK_PUBLIC_KEY=PAYSTACK_PUBLIC_KEY VITE_HCAPTCHA_SITE_KEY=HCAPTCHA_SITE_KEY VITE_STRAPI_API_TOKEN=STRAPI_API_TOKEN \
+            VITE_STRAPI_URL=PUBLIC_SITE_URL
           # keep copies to put back on the server with the release
           mkdir -p .env-merged
           cp website/.env.server .env-merged/web.env
@@ -287,7 +293,7 @@ jobs:
             exit 1
           fi
 
-          echo "==> Deployment complete! https://${DOMAIN} (web :${WEB_PORT}) and https://api.${DOMAIN} (Strapi :${API_PORT})"
+          echo "==> Deployment complete! https://${DOMAIN} (web :${WEB_PORT}; /admin, /api, /uploads → Strapi :${API_PORT})"
           DEPLOY_SCRIPT
 
           rm -f ~/.ssh/deploy_key

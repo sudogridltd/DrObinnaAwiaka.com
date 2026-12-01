@@ -91,7 +91,7 @@ if [ ! -f "${APP_DIR}/api/.env" ]; then
 HOST=127.0.0.1
 PORT=${API_PORT}
 NODE_ENV=production
-PUBLIC_URL=https://${API_DOMAIN}
+PUBLIC_URL=https://${DOMAIN}
 IS_PROXIED=true
 
 # ──── Strapi secrets (generated on the server, never stored in GitHub) ────
@@ -146,7 +146,7 @@ if [ ! -f "${APP_DIR}/web/.env" ]; then
   echo "==> Writing ${APP_DIR}/web/.env"
   cat > "${APP_DIR}/web/.env" <<EOF
 # Read at build time (VITE_* are baked into the bundle) and at runtime by server.js.
-VITE_STRAPI_URL=https://${API_DOMAIN}
+VITE_STRAPI_URL=https://${DOMAIN}
 # Create in Strapi admin → Settings → API Tokens, then paste here and redeploy.
 VITE_STRAPI_API_TOKEN=
 # hCaptcha TEST site key — replace with the real one (pairs with api HCAPTCHA_SECRET_KEY)
@@ -233,5 +233,5 @@ echo ""
 echo " Next:"
 echo "   1. Fill SMTP / Paystack / hCaptcha / Termii in ${APP_DIR}/api/.env and web/.env"
 echo "   2. Push to the 'production' branch to deploy"
-echo "   3. Open https://${API_DOMAIN}/admin and create the first admin user"
+echo "   3. Open https://${DOMAIN}/admin and create the first admin user"
 echo "============================================="

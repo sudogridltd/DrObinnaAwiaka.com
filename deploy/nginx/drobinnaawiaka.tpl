@@ -13,21 +13,17 @@ server {
     # location in the nginx.conf_* include below, and an earlier regex location
     # would win and answer challenges with 404 (issuing/renewal fails).
 
-    # api.drobinnaawiaka.com -> Strapi (pm2: drobinnaawiaka-api)
-    # everything else        -> Vike SSR site (pm2: drobinnaawiaka-web)
+    # One domain for everything:
+    #   /admin, /api, /uploads and the admin panel's own API paths -> Strapi (pm2: drobinnaawiaka-api)
+    #   everything else                                           -> Vike SSR site (pm2: drobinnaawiaka-web)
+    # www.* and the retired api.* subdomain redirect to the apex.
     set $api_backend http://127.0.0.1:1337;
     set $web_backend http://127.0.0.1:4100;
 
-    # www -> apex here instead of HestiaCP's "redirect to primary domain", which
-    # would also send api.drobinnaawiaka.com to the homepage.
-    if ($host ~* ^www\.) {
-        return 301 $scheme://drobinnaawiaka.com$request_uri;
-    }
-
-    location / {
-        set $upstream $web_backend;
-        if ($host ~* ^api\.) { set $upstream $api_backend; }
-        proxy_pass         $upstream;
+    # Paystack webhooks are answered on any host, without a redirect (a redirected
+    # POST may not be followed). Prefix + ^~ wins over the regex locations below.
+    location ^~ /api/webhooks/ {
+        proxy_pass         $api_backend;
         proxy_http_version 1.1;
         proxy_set_header   Upgrade            $http_upgrade;
         proxy_set_header   Connection          "upgrade";
@@ -37,8 +33,38 @@ server {
         proxy_set_header   X-Forwarded-Proto   $scheme;
         proxy_read_timeout 120s;
         proxy_send_timeout 120s;
-        # Strapi media library uploads
+    }
+
+    # Strapi: public API, media, admin panel and the admin's own API routes
+    location ~ ^/(api|uploads|admin|content-manager|content-type-builder|upload|i18n|users-permissions|email|content-releases|review-workflows|_health)(/|$) {
+        if ($host ~* ^(www|api)\.) { return 301 $scheme://drobinnaawiaka.com$request_uri; }
+        proxy_pass         $api_backend;
+        proxy_http_version 1.1;
+        proxy_set_header   Upgrade            $http_upgrade;
+        proxy_set_header   Connection          "upgrade";
+        proxy_set_header   Host                $host;
+        proxy_set_header   X-Real-IP           $remote_addr;
+        proxy_set_header   X-Forwarded-For     $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto   $scheme;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+        # media library uploads
         client_max_body_size 64m;
+    }
+
+    location / {
+        if ($host ~* ^(www|api)\.) { return 301 $scheme://drobinnaawiaka.com$request_uri; }
+        proxy_pass         $web_backend;
+        proxy_http_version 1.1;
+        proxy_set_header   Upgrade            $http_upgrade;
+        proxy_set_header   Connection          "upgrade";
+        proxy_set_header   Host                $host;
+        proxy_set_header   X-Real-IP           $remote_addr;
+        proxy_set_header   X-Forwarded-For     $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto   $scheme;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+        client_max_body_size 10m;
     }
 
     location /error/ {
