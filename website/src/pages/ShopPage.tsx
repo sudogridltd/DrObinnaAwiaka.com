@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { IMAGES } from "@/lib/images";
 import { getStrapiMediaUrl } from "@/lib/strapi";
+import { useCart } from "@/lib/cart";
+import { formatNaira } from "@/lib/commerce";
 import type { StrapiProduct, StrapiProductCategory } from "@/types/strapi";
 
 const CATEGORY_ICONS: Record<StrapiProductCategory, React.ElementType> = {
@@ -53,6 +55,7 @@ function ProductDetailDialog({
   onOpenChange: (open: boolean) => void;
   imageUrl: string;
 }) {
+  const cart = useCart();
   if (!product) return null;
   const Icon = CATEGORY_ICONS[product.category] ?? BookOpen;
   const features = product.features?.map(f => f.text) ?? [];
@@ -112,20 +115,28 @@ function ProductDetailDialog({
           )}
           <div className="flex items-center justify-between pt-4 border-t border-border">
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-primary">₦{product.price.toLocaleString()}</span>
+              <span className="text-3xl font-bold text-primary">{formatNaira(product.price)}</span>
               {product.originalPrice && (
-                <span className="text-lg text-muted-foreground line-through">₦{product.originalPrice.toLocaleString()}</span>
+                <span className="text-lg text-muted-foreground line-through">{formatNaira(product.originalPrice)}</span>
               )}
             </div>
-            <Button size="lg" asChild={!!product.purchaseUrl}>
-              {product.purchaseUrl ? (
+            {product.purchaseUrl ? (
+              <Button size="lg" asChild>
                 <a href={product.purchaseUrl} target="_blank" rel="noopener noreferrer">
                   <ShoppingCart className="h-4 w-4 mr-2" />Buy Now
                 </a>
-              ) : (
-                <span><ShoppingCart className="h-4 w-4 mr-2 inline" />Add to Cart</span>
-              )}
-            </Button>
+              </Button>
+            ) : (
+              <Button
+                size="lg"
+                onClick={() => {
+                  cart.add({ productId: product.documentId, slug: product.slug, title: product.title, price: Number(product.price), image: imageUrl });
+                  onOpenChange(false);
+                }}
+              >
+                <ShoppingCart className="h-4 w-4 mr-2" />Add to Cart
+              </Button>
+            )}
           </div>
         </div>
       </DialogContent>
@@ -134,6 +145,7 @@ function ProductDetailDialog({
 }
 
 export default function ShopPage({ products }: { products: StrapiProduct[] }) {
+  const cart = useCart();
   const [activeCategory, setActiveCategory] = useState("all");
   const [selectedProduct, setSelectedProduct] = useState<StrapiProduct | null>(null);
   const [selectedImageUrl, setSelectedImageUrl] = useState("");
@@ -237,9 +249,9 @@ export default function ShopPage({ products }: { products: StrapiProduct[] }) {
                       <div className="px-6 pb-6 pt-4 border-t border-border mt-4">
                         <div className="flex items-center justify-between">
                           <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold text-primary">₦{product.price.toLocaleString()}</span>
+                            <span className="text-2xl font-bold text-primary">{formatNaira(product.price)}</span>
                             {product.originalPrice && (
-                              <span className="text-sm text-muted-foreground line-through">₦{product.originalPrice.toLocaleString()}</span>
+                              <span className="text-sm text-muted-foreground line-through">{formatNaira(product.originalPrice)}</span>
                             )}
                           </div>
                           {product.rating && (
@@ -249,9 +261,25 @@ export default function ShopPage({ products }: { products: StrapiProduct[] }) {
                             </div>
                           )}
                         </div>
-                        <Button className="w-full mt-4" variant="outline">
-                          View Details <ArrowRight className="h-4 w-4 ml-2" />
-                        </Button>
+                        <div className="grid grid-cols-2 gap-2 mt-4">
+                          <Button variant="outline">
+                            Details <ArrowRight className="h-4 w-4 ml-2" />
+                          </Button>
+                          {product.purchaseUrl ? (
+                            <Button asChild onClick={(e) => e.stopPropagation()}>
+                              <a href={product.purchaseUrl} target="_blank" rel="noopener noreferrer">Buy Now</a>
+                            </Button>
+                          ) : (
+                            <Button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                cart.add({ productId: product.documentId, slug: product.slug, title: product.title, price: Number(product.price), image: imageUrl });
+                              }}
+                            >
+                              <ShoppingCart className="h-4 w-4 mr-2" />Add
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </CardContent>
                   </Card>

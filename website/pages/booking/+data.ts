@@ -1,16 +1,20 @@
 import type { PageContextServer } from 'vike/types'
 import { strapiClient } from '@/lib/strapi'
-import type { StrapiBookingPage } from '@/types/strapi'
+import { getBookableServices } from '@/lib/commerce'
+import type { StrapiBookingPage, StrapiService } from '@/types/strapi'
 
 export type BookingData = {
   bookingPage: StrapiBookingPage | null
+  services: StrapiService[]
 }
 
 export async function data(_pageContext: PageContextServer): Promise<BookingData> {
-  try {
-    const bookingPage = await strapiClient.getBookingPage()
-    return { bookingPage }
-  } catch {
-    return { bookingPage: null }
+  const [bookingPage, services] = await Promise.allSettled([
+    strapiClient.getBookingPage(),
+    getBookableServices(),
+  ])
+  return {
+    bookingPage: bookingPage.status === 'fulfilled' ? bookingPage.value : null,
+    services: services.status === 'fulfilled' ? services.value : [],
   }
 }

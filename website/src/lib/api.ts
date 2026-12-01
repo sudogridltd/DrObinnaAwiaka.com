@@ -16,22 +16,6 @@ export async function submitForm(
 ): Promise<ApiResponse> {
   const captchaToken = data.captchaToken as string | null | undefined;
 
-  if (formType === 'booking') {
-    return strapiClient.submitBooking(
-      {
-        name: String(data.name ?? ''),
-        email: String(data.email ?? ''),
-        phone: data.phone ? String(data.phone) : null,
-        sessionType: String(data.sessionType ?? ''),
-        preferredDate: data.date ? String(data.date) : null,
-        preferredTime: data.time ? String(data.time) : null,
-        goals: data.goals ? String(data.goals) : null,
-        notes: data.notes ? String(data.notes) : null,
-      },
-      captchaToken
-    );
-  }
-
   if (formType === 'contact') {
     return strapiClient.submitContact(
       {
