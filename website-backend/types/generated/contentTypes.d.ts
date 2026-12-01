@@ -613,14 +613,29 @@ export interface ApiBookingPageBookingPage extends Struct.SingleTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    availableTimeSlots: Schema.Attribute.Component<'shared.text-item', true>;
+    blockedDates: Schema.Attribute.Component<'booking.blocked-date', true>;
+    bufferMinutes: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<15>;
     confirmationMessage: Schema.Attribute.Text;
     confirmationTitle: Schema.Attribute.String;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    disabledDays: Schema.Attribute.Component<'shared.disabled-day', true>;
     hero: Schema.Attribute.Component<'sections.hero', false>;
+    holdMinutes: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 5;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<20>;
     introText: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -628,11 +643,38 @@ export interface ApiBookingPageBookingPage extends Struct.SingleTypeSchema {
       'api::booking-page.booking-page'
     > &
       Schema.Attribute.Private;
+    maxDaysAhead: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<60>;
+    minNoticeHours: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<12>;
     publishedAt: Schema.Attribute.DateTime;
     seo: Schema.Attribute.Component<'shared.seo', false>;
+    slotStepMinutes: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 5;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<30>;
+    timezone: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Africa/Lagos'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    weeklyHours: Schema.Attribute.Component<'booking.opening-hours', true>;
   };
 }
 
@@ -649,6 +691,7 @@ export interface ApiBookingSubmissionBookingSubmission
     draftAndPublish: false;
   };
   attributes: {
+    amount: Schema.Attribute.Decimal;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -659,7 +702,14 @@ export interface ApiBookingSubmissionBookingSubmission
         };
       }>;
     email: Schema.Attribute.Email & Schema.Attribute.Required;
+    endAt: Schema.Attribute.DateTime;
     goals: Schema.Attribute.Text;
+    holdExpiresAt: Schema.Attribute.DateTime &
+      Schema.Attribute.SetPluginOptions<{
+        'content-manager': {
+          visible: false;
+        };
+      }>;
     internalNotes: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -679,12 +729,19 @@ export interface ApiBookingSubmissionBookingSubmission
           visible: false;
         };
       }>;
+    service: Schema.Attribute.Relation<'manyToOne', 'api::service.service'>;
+    sessionCredit: Schema.Attribute.Relation<
+      'oneToOne',
+      'api::session-credit.session-credit'
+    >;
     sessionType: Schema.Attribute.String & Schema.Attribute.Required;
+    startAt: Schema.Attribute.DateTime;
     status: Schema.Attribute.Enumeration<
       [
         'pending',
         'payment_pending',
         'confirmed',
+        'rescheduled',
         'cancelled',
         'completed',
         'no-show',
@@ -990,6 +1047,67 @@ export interface ApiEmailTemplateEmailTemplate
   };
 }
 
+export interface ApiEventEvent extends Struct.CollectionTypeSchema {
+  collectionName: 'events';
+  info: {
+    description: 'Paid workshops and live events (tickets sold with Paystack)';
+    displayName: 'Event';
+    pluralName: 'events';
+    singularName: 'event';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    batchLabel: Schema.Attribute.String;
+    capacity: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    communityUrl: Schema.Attribute.String & Schema.Attribute.Private;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Blocks;
+    endAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    highlights: Schema.Attribute.Component<'shared.text-item', true>;
+    image: Schema.Attribute.Media<'images'>;
+    joinInstructions: Schema.Attribute.Text & Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::event.event'> &
+      Schema.Attribute.Private;
+    location: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Live on Zoom'>;
+    oneTimeOffer: Schema.Attribute.Relation<'manyToOne', 'api::offer.offer'>;
+    originalPrice: Schema.Attribute.Decimal;
+    price: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    programme: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::programme.programme'
+    >;
+    publishedAt: Schema.Attribute.DateTime;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
+    startAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    summary: Schema.Attribute.Text;
+    timeNote: Schema.Attribute.String;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiGlobalGlobal extends Struct.SingleTypeSchema {
   collectionName: 'globals';
   info: {
@@ -1082,6 +1200,48 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
   };
 }
 
+export interface ApiLeadMagnetLeadMagnet extends Struct.CollectionTypeSchema {
+  collectionName: 'lead_magnets';
+  info: {
+    description: 'Free resource given in exchange for a name and email';
+    displayName: 'Lead Magnet';
+    pluralName: 'lead-magnets';
+    singularName: 'lead-magnet';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    accessUrl: Schema.Attribute.String & Schema.Attribute.Private;
+    bullets: Schema.Attribute.Component<'shared.text-item', true>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    ctaLabel: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Send it to me'>;
+    description: Schema.Attribute.Text;
+    file: Schema.Attribute.Media<'files' | 'images' | 'videos' | 'audios'> &
+      Schema.Attribute.Private;
+    headline: Schema.Attribute.String;
+    image: Schema.Attribute.Media<'images'>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::lead-magnet.lead-magnet'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
+    successMessage: Schema.Attribute.Text &
+      Schema.Attribute.DefaultTo<"It's on its way to your inbox. You can also download it below.">;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiNewsletterSubscriberNewsletterSubscriber
   extends Struct.CollectionTypeSchema {
   collectionName: 'newsletter_subscribers';
@@ -1138,7 +1298,17 @@ export interface ApiNewsletterSubscriberNewsletterSubscriber
     publishedAt: Schema.Attribute.DateTime;
     smsLogs: Schema.Attribute.Relation<'manyToMany', 'api::sms-log.sms-log'>;
     source: Schema.Attribute.Enumeration<
-      ['homepage', 'blog', 'shop', 'booking', 'contact', 'popup', 'other']
+      [
+        'homepage',
+        'blog',
+        'shop',
+        'booking',
+        'contact',
+        'popup',
+        'other',
+        'lead-magnet',
+        'event',
+      ]
     > &
       Schema.Attribute.SetPluginOptions<{
         'content-manager': {
@@ -1146,6 +1316,7 @@ export interface ApiNewsletterSubscriberNewsletterSubscriber
         };
       }> &
       Schema.Attribute.DefaultTo<'homepage'>;
+    sourceDetail: Schema.Attribute.String;
     status: Schema.Attribute.Enumeration<
       ['subscribed', 'unsubscribed', 'bounced']
     > &
@@ -1237,6 +1408,60 @@ export interface ApiNotificationQueueNotificationQueue
   };
 }
 
+export interface ApiOfferOffer extends Struct.CollectionTypeSchema {
+  collectionName: 'offers';
+  info: {
+    description: 'Offer shown once, right after a purchase (e.g. a discounted strategy call)';
+    displayName: 'One-Time Offer';
+    pluralName: 'offers';
+    singularName: 'offer';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    body: Schema.Attribute.Blocks;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    deliverables: Schema.Attribute.Component<'shared.text-item', true>;
+    headline: Schema.Attribute.String & Schema.Attribute.Required;
+    limit: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::offer.offer'> &
+      Schema.Attribute.Private;
+    noLabel: Schema.Attribute.String & Schema.Attribute.DefaultTo<'No thanks'>;
+    originalPrice: Schema.Attribute.Decimal;
+    price: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    product: Schema.Attribute.Relation<'manyToOne', 'api::product.product'>;
+    publishedAt: Schema.Attribute.DateTime;
+    service: Schema.Attribute.Relation<'manyToOne', 'api::service.service'>;
+    slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
+    steps: Schema.Attribute.Component<'shared.text-item', true>;
+    subheadline: Schema.Attribute.Text;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    videoUrl: Schema.Attribute.String;
+    yesLabel: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Yes, add this to my order'>;
+  };
+}
+
 export interface ApiOrderOrder extends Struct.CollectionTypeSchema {
   collectionName: 'orders';
   info: {
@@ -1249,6 +1474,13 @@ export interface ApiOrderOrder extends Struct.CollectionTypeSchema {
     draftAndPublish: false;
   };
   attributes: {
+    accessToken: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetPluginOptions<{
+        'content-manager': {
+          visible: false;
+        };
+      }>;
     bookingSubmission: Schema.Attribute.Relation<
       'oneToOne',
       'api::booking-submission.booking-submission'
@@ -1260,10 +1492,13 @@ export interface ApiOrderOrder extends Struct.CollectionTypeSchema {
     customerEmail: Schema.Attribute.Email;
     customerName: Schema.Attribute.String;
     customerPhone: Schema.Attribute.String;
+    event: Schema.Attribute.Relation<'manyToOne', 'api::event.event'>;
+    fulfilledAt: Schema.Attribute.DateTime;
     items: Schema.Attribute.Component<'shared.order-item', true>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::order.order'> &
       Schema.Attribute.Private;
+    offer: Schema.Attribute.Relation<'manyToOne', 'api::offer.offer'>;
     orderNumber: Schema.Attribute.String &
       Schema.Attribute.Unique &
       Schema.Attribute.SetPluginOptions<{
@@ -1271,7 +1506,10 @@ export interface ApiOrderOrder extends Struct.CollectionTypeSchema {
           visible: false;
         };
       }>;
-    paymentType: Schema.Attribute.Enumeration<['product', 'booking-deposit']> &
+    parentOrderNumber: Schema.Attribute.String;
+    paymentType: Schema.Attribute.Enumeration<
+      ['product', 'booking', 'booking-deposit', 'event-ticket', 'offer']
+    > &
       Schema.Attribute.DefaultTo<'product'>;
     paystackData: Schema.Attribute.JSON &
       Schema.Attribute.SetPluginOptions<{
@@ -1286,6 +1524,7 @@ export interface ApiOrderOrder extends Struct.CollectionTypeSchema {
         };
       }>;
     publishedAt: Schema.Attribute.DateTime;
+    registration: Schema.Attribute.JSON;
     status: Schema.Attribute.Enumeration<
       ['pending', 'paid', 'failed', 'refunded', 'cancelled']
     > &
@@ -1310,6 +1549,7 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    accessUrl: Schema.Attribute.String & Schema.Attribute.Private;
     badge: Schema.Attribute.String;
     category: Schema.Attribute.Enumeration<
       ['course', 'ebook', 'bundle', 'resource']
@@ -1319,7 +1559,15 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     description: Schema.Attribute.Blocks;
+    downloadFile: Schema.Attribute.Media<
+      'files' | 'images' | 'videos' | 'audios'
+    > &
+      Schema.Attribute.Private;
     features: Schema.Attribute.Component<'shared.text-item', true>;
+    grantsSession: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::service.service'
+    >;
     image: Schema.Attribute.Media<'images'>;
     isFeatured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
@@ -1328,6 +1576,7 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
       'api::product.product'
     > &
       Schema.Attribute.Private;
+    oneTimeOffer: Schema.Attribute.Relation<'manyToOne', 'api::offer.offer'>;
     originalPrice: Schema.Attribute.Decimal;
     price: Schema.Attribute.Decimal & Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
@@ -1355,6 +1604,51 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiProgrammeProgramme extends Struct.CollectionTypeSchema {
+  collectionName: 'programmes';
+  info: {
+    description: 'Retreat programmes run in batches with a seat quota (e.g. Xhale for Singles)';
+    displayName: 'Programme (Xhale)';
+    pluralName: 'programmes';
+    singularName: 'programme';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    accentColor: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'#2BB3A3'>;
+    batches: Schema.Attribute.Relation<'oneToMany', 'api::event.event'>;
+    brand: Schema.Attribute.String & Schema.Attribute.DefaultTo<'Xhale'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    currentBatch: Schema.Attribute.Relation<'manyToOne', 'api::event.event'>;
+    description: Schema.Attribute.Blocks;
+    group: Schema.Attribute.String & Schema.Attribute.Required;
+    image: Schema.Attribute.Media<'images'>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::programme.programme'
+    > &
+      Schema.Attribute.Private;
+    order: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    publishedAt: Schema.Attribute.DateTime;
+    questions: Schema.Attribute.Component<'programme.question', true>;
+    registrationOpen: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<true>;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
+    summary: Schema.Attribute.Text;
+    tagline: Schema.Attribute.String;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiServiceService extends Struct.CollectionTypeSchema {
   collectionName: 'services';
   info: {
@@ -1367,6 +1661,7 @@ export interface ApiServiceService extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    bookable: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     category: Schema.Attribute.Enumeration<
       [
         'life-coaching',
@@ -1385,6 +1680,14 @@ export interface ApiServiceService extends Struct.CollectionTypeSchema {
     depositAmount: Schema.Attribute.Decimal;
     description: Schema.Attribute.Blocks;
     duration: Schema.Attribute.String;
+    durationMinutes: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 5;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<60>;
     features: Schema.Attribute.Component<'shared.text-item', true>;
     icon: Schema.Attribute.String &
       Schema.Attribute.SetPluginOptions<{
@@ -1459,6 +1762,51 @@ export interface ApiServicesPageServicesPage extends Struct.SingleTypeSchema {
     processTitle: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     seo: Schema.Attribute.Component<'shared.seo', false>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiSessionCreditSessionCredit
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'session_credits';
+  info: {
+    description: 'A paid session the client still has to schedule (pay first, then pick a time)';
+    displayName: 'Session Credit';
+    pluralName: 'session-credits';
+    singularName: 'session-credit';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    booking: Schema.Attribute.Relation<
+      'oneToOne',
+      'api::booking-submission.booking-submission'
+    >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    customerEmail: Schema.Attribute.Email & Schema.Attribute.Required;
+    customerName: Schema.Attribute.String;
+    customerPhone: Schema.Attribute.String;
+    expiresAt: Schema.Attribute.DateTime;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::session-credit.session-credit'
+    > &
+      Schema.Attribute.Private;
+    order: Schema.Attribute.Relation<'manyToOne', 'api::order.order'>;
+    publishedAt: Schema.Attribute.DateTime;
+    service: Schema.Attribute.Relation<'manyToOne', 'api::service.service'>;
+    status: Schema.Attribute.Enumeration<['unused', 'used', 'expired']> &
+      Schema.Attribute.DefaultTo<'unused'>;
+    token: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Private &
+      Schema.Attribute.Unique;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1653,6 +2001,43 @@ export interface ApiTestimonialTestimonial extends Struct.CollectionTypeSchema {
       ]
     > &
       Schema.Attribute.DefaultTo<'general'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiWaitlistEntryWaitlistEntry
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'waitlist_entries';
+  info: {
+    description: "People waiting for a programme's next batch; emailed when registration reopens";
+    displayName: 'Waitlist Entry';
+    pluralName: 'waitlist-entries';
+    singularName: 'waitlist-entry';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    email: Schema.Attribute.Email & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::waitlist-entry.waitlist-entry'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    notifiedAt: Schema.Attribute.DateTime;
+    phone: Schema.Attribute.String;
+    programme: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::programme.programme'
+    >;
+    publishedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -2181,18 +2566,24 @@ declare module '@strapi/strapi' {
       'api::customer.customer': ApiCustomerCustomer;
       'api::email-log.email-log': ApiEmailLogEmailLog;
       'api::email-template.email-template': ApiEmailTemplateEmailTemplate;
+      'api::event.event': ApiEventEvent;
       'api::global.global': ApiGlobalGlobal;
       'api::homepage.homepage': ApiHomepageHomepage;
+      'api::lead-magnet.lead-magnet': ApiLeadMagnetLeadMagnet;
       'api::newsletter-subscriber.newsletter-subscriber': ApiNewsletterSubscriberNewsletterSubscriber;
       'api::notification-queue.notification-queue': ApiNotificationQueueNotificationQueue;
+      'api::offer.offer': ApiOfferOffer;
       'api::order.order': ApiOrderOrder;
       'api::product.product': ApiProductProduct;
+      'api::programme.programme': ApiProgrammeProgramme;
       'api::service.service': ApiServiceService;
       'api::services-page.services-page': ApiServicesPageServicesPage;
+      'api::session-credit.session-credit': ApiSessionCreditSessionCredit;
       'api::shop-page.shop-page': ApiShopPageShopPage;
       'api::sms-log.sms-log': ApiSmsLogSmsLog;
       'api::team-member.team-member': ApiTeamMemberTeamMember;
       'api::testimonial.testimonial': ApiTestimonialTestimonial;
+      'api::waitlist-entry.waitlist-entry': ApiWaitlistEntryWaitlistEntry;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::i18n.locale': PluginI18NLocale;

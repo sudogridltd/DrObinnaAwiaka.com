@@ -1,0 +1,33 @@
+{
+  "collectionName": "components_programme_questions",
+  "info": {
+    "displayName": "Registration Question",
+    "icon": "question",
+    "description": "A question asked when someone registers"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "type": {
+      "type": "enumeration",
+      "enum": [
+        "short-text",
+        "long-text",
+        "choice"
+      ],
+      "default": "short-text",
+      "required": true
+    },
+    "options": {
+      "type": "text",
+      "description": "For 'choice': one option per line"
+    },
+    "required": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

@@ -45,7 +45,9 @@
         "booking",
         "contact",
         "popup",
-        "other"
+        "other",
+        "lead-magnet",
+        "event"
       ],
       "default": "homepage",
       "pluginOptions": {
@@ -121,6 +123,9 @@
           "visible": false
         }
       }
+    },
+    "sourceDetail": {
+      "type": "string"
     }
   }
 }

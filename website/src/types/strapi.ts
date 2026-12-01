@@ -324,8 +324,7 @@ export interface StrapiBookingPage {
   documentId: string;
   hero?: StrapiHeroSection | null;
   introText?: string | null;
-  availableTimeSlots?: StrapiTextItem[];
-  disabledDays?: StrapiDisabledDay[];
+  timezone?: string | null;
   confirmationTitle?: string | null;
   confirmationMessage?: string | null;
   seo?: StrapiSEO | null;
@@ -376,6 +375,8 @@ export interface StrapiService {
   isFeatured: boolean;
   order: number;
   sessionType?: string | null;
+  durationMinutes?: number | null;
+  bookable?: boolean | null;
   seo?: StrapiSEO | null;
   createdAt: string;
   updatedAt: string;
@@ -603,4 +604,81 @@ export function disabledDaysToNumbers(days: StrapiDisabledDay[] | undefined | nu
     Thursday: 4, Friday: 5, Saturday: 6,
   };
   return days?.map(d => map[d.day]) ?? [];
+}
+
+// ─────────────────────────────────────────────────────
+// Events, one-time offers, free resources
+// ─────────────────────────────────────────────────────
+
+export interface StrapiEvent {
+  id: number;
+  documentId: string;
+  title: string;
+  slug: string;
+  summary?: string | null;
+  description?: StrapiBlocks | null;
+  image?: StrapiMedia | null;
+  startAt: string;
+  endAt: string;
+  timeNote?: string | null;
+  location?: string | null;
+  price: number;
+  originalPrice?: number | null;
+  capacity?: number | null;
+  highlights?: StrapiTextItem[];
+  programme?: { slug: string; title: string } | null;
+  seo?: StrapiSEO | null;
+}
+
+export interface StrapiOffer {
+  id: number;
+  documentId: string;
+  title: string;
+  slug: string;
+  headline: string;
+  subheadline?: string | null;
+  body?: StrapiBlocks | null;
+  videoUrl?: string | null;
+  price: number;
+  originalPrice?: number | null;
+  limit?: number | null;
+  steps?: StrapiTextItem[];
+  deliverables?: StrapiTextItem[];
+  yesLabel?: string | null;
+  noLabel?: string | null;
+}
+
+export interface StrapiLeadMagnet {
+  id: number;
+  documentId: string;
+  title: string;
+  slug: string;
+  headline?: string | null;
+  description?: string | null;
+  bullets?: StrapiTextItem[];
+  image?: StrapiMedia | null;
+  ctaLabel?: string | null;
+  successMessage?: string | null;
+  seo?: StrapiSEO | null;
+}
+
+// ─────────────────────────────────────────────────────
+// Programmes (Xhale for Singles, Married, Boys, Girls, Executives …)
+// ─────────────────────────────────────────────────────
+
+export interface StrapiProgramme {
+  id: number;
+  documentId: string;
+  title: string;
+  slug: string;
+  brand?: string | null;
+  group: string;
+  tagline?: string | null;
+  summary?: string | null;
+  description?: StrapiBlocks | null;
+  image?: StrapiMedia | null;
+  accentColor?: string | null;
+  order?: number | null;
+  seo?: StrapiSEO | null;
+  updatedAt?: string;
 }

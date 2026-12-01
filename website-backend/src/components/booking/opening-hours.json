@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_booking_opening_hours",
+  "info": {
+    "displayName": "Opening Hours",
+    "icon": "clock",
+    "description": "A block of time on a weekday when sessions can be booked (24h, e.g. 09:00–17:00)"
+  },
+  "options": {},
+  "attributes": {
+    "day": {
+      "type": "enumeration",
+      "enum": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ],
+      "required": true
+    },
+    "start": {
+      "type": "string",
+      "required": true,
+      "default": "09:00",
+      "regex": "^([01]\\d|2[0-3]):[0-5]\\d$"
+    },
+    "end": {
+      "type": "string",
+      "required": true,
+      "default": "17:00",
+      "regex": "^([01]\\d|2[0-3]):[0-5]\\d$"
+    }
+  }
+}

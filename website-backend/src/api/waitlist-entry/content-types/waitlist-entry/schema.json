@@ -1,0 +1,35 @@
+{
+  "kind": "collectionType",
+  "collectionName": "waitlist_entries",
+  "info": {
+    "singularName": "waitlist-entry",
+    "pluralName": "waitlist-entries",
+    "displayName": "Waitlist Entry",
+    "description": "People waiting for a programme's next batch; emailed when registration reopens"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "programme": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::programme.programme"
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "type": "email",
+      "required": true
+    },
+    "phone": {
+      "type": "string"
+    },
+    "notifiedAt": {
+      "type": "datetime"
+    }
+  }
+}
