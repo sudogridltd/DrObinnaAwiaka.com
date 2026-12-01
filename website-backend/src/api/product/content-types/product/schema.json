@@ -138,6 +138,11 @@
     "libraryNote": {
       "type": "text",
       "description": "Shown to buyers in their library (how to use this, what to do first)"
+    },
+    "allowMultiple": {
+      "type": "boolean",
+      "default": false,
+      "description": "Allow buying more than one in an order. Off for digital items (one copy is enough); products that grant a session always allow it."
     }
   }
 }

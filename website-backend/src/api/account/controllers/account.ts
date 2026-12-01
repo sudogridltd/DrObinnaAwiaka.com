@@ -64,6 +64,21 @@ export default {
     }
   },
 
+  async owned(ctx) {
+    const email = await sessionEmail(strapi, ctx);
+    ctx.set('Cache-Control', 'no-store');
+    if (!email) {
+      ctx.body = { email: null, slugs: [] };
+      return;
+    }
+    const ents = (await strapi.documents('api::entitlement.entitlement').findMany({
+      filters: { email },
+      populate: { product: { fields: ['slug'] } },
+      limit: 1000,
+    })) as any[];
+    ctx.body = { email, slugs: [...new Set(ents.map((e) => e.product?.slug).filter(Boolean))] };
+  },
+
   async item(ctx) {
     try {
       const item = await itemFor(strapi, await requireEmail(ctx), String(ctx.params.slug));

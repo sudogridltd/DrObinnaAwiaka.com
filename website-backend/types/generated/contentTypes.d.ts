@@ -1673,6 +1673,7 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
   };
   attributes: {
     accessUrl: Schema.Attribute.String & Schema.Attribute.Private;
+    allowMultiple: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     assets: Schema.Attribute.Component<'library.asset', true> &
       Schema.Attribute.Private;
     badge: Schema.Attribute.String;

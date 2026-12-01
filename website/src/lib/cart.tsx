@@ -7,6 +7,10 @@ export interface CartItem {
   price: number;
   image?: string;
   quantity: number;
+  /** 1 for digital items (one copy is enough); more for session products */
+  maxQty?: number;
+  /** buyer already said "yes, buy again" for an item they own */
+  repurchaseConfirmed?: boolean;
 }
 
 interface CartContextValue {
@@ -16,6 +20,7 @@ interface CartContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
   add: (item: Omit<CartItem, 'quantity'>, quantity?: number) => void;
+  has: (productId: string) => boolean;
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
@@ -28,7 +33,12 @@ function readStored(): CartItem[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((i) => i?.productId && i.quantity > 0) : [];
+    return Array.isArray(parsed)
+      ? parsed
+          .filter((i) => i?.productId && i.quantity > 0)
+          // carts saved before the one-per-order rule may hold more than allowed
+          .map((i) => ({ ...i, quantity: Math.min(i.maxQty ?? 1, i.quantity) }))
+      : [];
   } catch {
     return [];
   }
@@ -59,9 +69,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const add = useCallback((item: Omit<CartItem, 'quantity'>, quantity = 1) => {
     setItems((prev) => {
+      const max = item.maxQty ?? 1;
       const found = prev.find((i) => i.productId === item.productId);
-      if (found) return prev.map((i) => (i.productId === item.productId ? { ...i, ...item, quantity: Math.min(20, i.quantity + quantity) } : i));
-      return [...prev, { ...item, quantity }];
+      if (found) return prev.map((i) => (i.productId === item.productId ? { ...i, ...item, quantity: Math.min(max, i.quantity + quantity) } : i));
+      return [...prev, { ...item, quantity: Math.min(max, quantity) }];
     });
     setOpen(true);
   }, []);
@@ -70,7 +81,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems((prev) =>
       quantity <= 0
         ? prev.filter((i) => i.productId !== productId)
-        : prev.map((i) => (i.productId === productId ? { ...i, quantity: Math.min(20, quantity) } : i))
+        : prev.map((i) => (i.productId === productId ? { ...i, quantity: Math.min(i.maxQty ?? 1, quantity) } : i))
     );
   }, []);
 
@@ -85,6 +96,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       open,
       setOpen,
       add,
+      has: (productId: string) => items.some((i) => i.productId === productId),
       setQuantity,
       remove,
       clear,

@@ -45,18 +45,24 @@ const categories = [
   { id: "bundle", label: "Bundles" },
 ];
 
+/** Digital items: one per order. Session products (or ones switched on in Strapi) allow more. */
+const maxQtyFor = (p: StrapiProduct) => (p.allowMultiple || p.grantsSession ? 20 : 1);
+
 function ProductDetailDialog({
   product,
   open,
   onOpenChange,
   imageUrl,
+  owned,
+  onAdd,
 }: {
   product: StrapiProduct | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   imageUrl: string;
+  owned: boolean;
+  onAdd: (product: StrapiProduct, imageUrl: string) => void;
 }) {
-  const cart = useCart();
   const [outline, setOutline] = useState<Outline | null>(null);
   useEffect(() => {
     setOutline(null);
@@ -89,6 +95,7 @@ function ProductDetailDialog({
               <div className="flex items-center gap-2 mb-1">
                 <h3 className="text-xl font-bold">{product.title}</h3>
                 {product.badge && <Badge className="text-[10px]">{product.badge}</Badge>}
+                {owned && <Badge variant="secondary" className="text-[10px]">In your library</Badge>}
               </div>
               <div className="flex items-center gap-3">
                 {product.rating && (
@@ -133,14 +140,13 @@ function ProductDetailDialog({
                   <ShoppingCart className="h-4 w-4 mr-2" />Buy Now
                 </a>
               </Button>
+            ) : owned ? (
+              <div className="flex gap-2">
+                <Button size="lg" asChild><a href={`/account/${product.slug}`}>Open in library</a></Button>
+                <Button size="lg" variant="ghost" onClick={() => onAdd(product, imageUrl)}>Buy again</Button>
+              </div>
             ) : (
-              <Button
-                size="lg"
-                onClick={() => {
-                  cart.add({ productId: product.documentId, slug: product.slug, title: product.title, price: Number(product.price), image: imageUrl });
-                  onOpenChange(false);
-                }}
-              >
+              <Button size="lg" onClick={() => onAdd(product, imageUrl)}>
                 <ShoppingCart className="h-4 w-4 mr-2" />Add to Cart
               </Button>
             )}
@@ -202,6 +208,23 @@ function WhatsIncluded({ outline }: { outline: Outline }) {
 
 export default function ShopPage({ products }: { products: StrapiProduct[] }) {
   const cart = useCart();
+  const [owned, setOwned] = useState<Set<string>>(new Set());
+  const [confirm, setConfirm] = useState<{ product: StrapiProduct; imageUrl: string } | null>(null);
+
+  // signed in to the library: mark what they already own
+  useEffect(() => {
+    account.owned().then((r) => setOwned(new Set(r.slugs))).catch(() => {});
+  }, []);
+
+  const addToCart = (product: StrapiProduct, imageUrl: string, repurchaseConfirmed = false) => {
+    cart.add({ productId: product.documentId, slug: product.slug, title: product.title, price: Number(product.price), image: imageUrl, maxQty: maxQtyFor(product), ...(repurchaseConfirmed ? { repurchaseConfirmed } : {}) });
+    setDialogOpen(false);
+  };
+  // owned already (and a second copy adds nothing)? ask first
+  const requestAdd = (product: StrapiProduct, imageUrl: string) => {
+    if (owned.has(product.slug) && maxQtyFor(product) === 1) setConfirm({ product, imageUrl });
+    else addToCart(product, imageUrl);
+  };
   const [activeCategory, setActiveCategory] = useState("all");
   const [selectedProduct, setSelectedProduct] = useState<StrapiProduct | null>(null);
   const [selectedImageUrl, setSelectedImageUrl] = useState("");
@@ -286,9 +309,10 @@ export default function ShopPage({ products }: { products: StrapiProduct[] }) {
                       <div className="aspect-[16/10] overflow-hidden relative">
                         <img src={imageUrl} alt={product.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                         <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
-                        {product.badge && (
-                          <div className="absolute top-3 right-3">
-                            <Badge className="text-[10px]">{product.badge}</Badge>
+                        {(product.badge || owned.has(product.slug)) && (
+                          <div className="absolute top-3 right-3 flex gap-1.5">
+                            {owned.has(product.slug) && <Badge variant="secondary" className="text-[10px]">In your library</Badge>}
+                            {product.badge && <Badge className="text-[10px]">{product.badge}</Badge>}
                           </div>
                         )}
                         <div className="absolute bottom-3 left-3">
@@ -325,14 +349,18 @@ export default function ShopPage({ products }: { products: StrapiProduct[] }) {
                             <Button asChild onClick={(e) => e.stopPropagation()}>
                               <a href={product.purchaseUrl} target="_blank" rel="noopener noreferrer">Buy Now</a>
                             </Button>
+                          ) : owned.has(product.slug) && maxQtyFor(product) === 1 ? (
+                            <Button asChild onClick={(e) => e.stopPropagation()}>
+                              <a href={`/account/${product.slug}`}>Open</a>
+                            </Button>
                           ) : (
                             <Button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                cart.add({ productId: product.documentId, slug: product.slug, title: product.title, price: Number(product.price), image: imageUrl });
+                                requestAdd(product, imageUrl);
                               }}
                             >
-                              <ShoppingCart className="h-4 w-4 mr-2" />Add
+                              <ShoppingCart className="h-4 w-4 mr-2" />{cart.has(product.documentId) && maxQtyFor(product) === 1 ? "In cart" : "Add"}
                             </Button>
                           )}
                         </div>
@@ -372,7 +400,30 @@ export default function ShopPage({ products }: { products: StrapiProduct[] }) {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         imageUrl={selectedImageUrl}
+        owned={!!selectedProduct && owned.has(selectedProduct.slug)}
+        onAdd={requestAdd}
       />
+
+      <Dialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
+        <DialogContent className="max-w-md">
+          <DialogTitle>You already own this</DialogTitle>
+          <p className="text-sm text-muted-foreground">
+            {confirm?.product.title} is already in your library. Are you sure you want to buy it again?
+          </p>
+          <div className="grid gap-2 pt-2">
+            <Button asChild><a href={`/account/${confirm?.product.slug ?? ""}`}>Open it in my library</a></Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (confirm) addToCart(confirm.product, confirm.imageUrl, true);
+                setConfirm(null);
+              }}
+            >
+              Yes, add it to my cart
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
