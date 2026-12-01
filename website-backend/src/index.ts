@@ -1,6 +1,7 @@
 import type { Core } from '@strapi/strapi';
 import runSeed from '../database/seeds/run-seed';
 import { setupPermissions } from './utils/permissions';
+import { runDataMigrations } from './utils/data-migrations';
 import { notifySitemapRegenerate } from './utils/notify-sitemap';
 import { notifyWaitlistIfOpen } from './services/programmes';
 
@@ -37,6 +38,13 @@ export default {
       await runSeed(strapi);
     } catch (error) {
       console.error('❌ Bootstrap seeding failed:', error);
+    }
+
+    // 1b. One-time data fixes for rows seeded before a seed-data change
+    try {
+      await runDataMigrations(strapi);
+    } catch (error) {
+      console.error('❌ Data migrations failed:', error);
     }
 
     // 2. Ensure public role has correct API permissions
