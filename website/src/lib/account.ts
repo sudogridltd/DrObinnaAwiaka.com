@@ -2,10 +2,10 @@
  * Customer library client. The session is an httpOnly cookie on the API domain,
  * so every call is made with credentials: 'include'.
  */
-import { strapiApiUrl } from './strapi';
+import { strapiFetchUrl } from './strapi';
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(strapiApiUrl(path), {
+  const res = await fetch(strapiFetchUrl(path), {
     ...init,
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...(init.headers ?? {}) },

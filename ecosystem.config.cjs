@@ -52,6 +52,8 @@ module.exports = {
         ...webEnv,
         NODE_ENV: 'production',
         PORT: WEB_PORT,
+        // server-side rendering fetches Strapi directly, not through nginx
+        STRAPI_INTERNAL_URL: `http://127.0.0.1:${API_PORT}`,
       },
     },
     {

@@ -2,11 +2,11 @@
  * Client for the booking, checkout, events, offers and free-resource endpoints.
  * Errors carry the server's message so it can be shown to the visitor as-is.
  */
-import { strapiApiUrl } from './strapi';
+import { strapiApiUrl, strapiFetchUrl } from './strapi';
 import type { StrapiEvent, StrapiLeadMagnet, StrapiOffer, StrapiProgramme, StrapiService } from '@/types/strapi';
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(strapiApiUrl(path), {
+  const res = await fetch(strapiFetchUrl(path), {
     ...init,
     headers: { 'Content-Type': 'application/json', ...(init.headers ?? {}) },
   });
