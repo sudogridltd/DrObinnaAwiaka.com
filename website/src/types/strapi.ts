@@ -402,6 +402,8 @@ export interface StrapiProduct {
   studentsCount?: number | null;
   isFeatured: boolean;
   purchaseUrl?: string | null;
+  allowMultiple?: boolean | null;
+  grantsSession?: { documentId: string; title?: string } | null;
   seo?: StrapiSEO | null;
   createdAt: string;
   updatedAt: string;

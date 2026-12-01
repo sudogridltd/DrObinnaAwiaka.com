@@ -99,7 +99,7 @@ const BLOG_PAGE_POPULATE = 'populate=hero&populate=seo&populate=ctaButtons';
 
 // Collection types - each populate as separate param
 const SERVICE_POPULATE = 'populate=image&populate=seo';
-const PRODUCT_POPULATE = 'populate=image&populate=seo';
+const PRODUCT_POPULATE = 'populate=image&populate=seo&populate=grantsSession';
 const BLOG_POST_POPULATE = 'populate=featuredImage&populate=category&populate=authorPhoto&populate=seo&populate=relatedPosts';
 const TESTIMONIAL_POPULATE = 'populate=avatar';
 

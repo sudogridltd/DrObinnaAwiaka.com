@@ -10,12 +10,24 @@ import {
   orderView,
   resolveMedia,
   seatsLeft,
+  allowsQuantity,
 } from '../../../services/commerce';
+
+/** Per-IP limit on "already bought" answers (they reveal past purchases for an email). */
+const ownershipChecks = new Map<string, number[]>();
+function ownershipCheckAllowed(ip: string) {
+  const now = Date.now();
+  const recent = (ownershipChecks.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+  recent.push(now);
+  ownershipChecks.set(ip, recent);
+  if (ownershipChecks.size > 5000) ownershipChecks.clear();
+  return recent.length <= 30;
+}
 
 export function fail(ctx: any, err: unknown) {
   if (err instanceof CheckoutError) {
     ctx.status = err.status;
-    ctx.body = { error: { status: err.status, message: err.message } };
+    ctx.body = { error: { status: err.status, message: err.message, ...(err.details ? { details: err.details } : {}) } };
     return;
   }
   strapi.log.error('[checkout] ' + ((err as Error)?.stack || err));
@@ -57,16 +69,36 @@ export default {
         const products = (await strapi.documents('api::product.product').findMany({
           status: 'published',
           filters: { documentId: { $in: ids } },
+          populate: ['grantsSession'],
         })) as any[];
         if (products.length !== ids.length) throw new CheckoutError('Some items in your cart are no longer available. Please refresh the shop.');
         const items = ids.map((id) => {
           const p = products.find((x) => x.documentId === id);
-          const qty = wanted
+          const asked = wanted
             .filter((w: any) => String(w.productId) === id)
-            .reduce((s: number, w: any) => s + Math.min(20, Math.max(1, Math.floor(Number(w.quantity) || 1))), 0);
+            .reduce((s: number, w: any) => s + Math.max(1, Math.floor(Number(w.quantity) || 1)), 0);
+          // digital items: one per order (a second copy gives nothing extra)
+          const qty = allowsQuantity(p) ? Math.min(20, asked) : 1;
           if (p.purchaseUrl) throw new CheckoutError(`"${p.title}" is sold on an external page.`);
           return { productTitle: p.title, productSlug: p.slug, unitPrice: Number(p.price) || 0, quantity: qty, product: p.documentId };
         });
+        // Bought before with this email? Ask first (unless they already confirmed)
+        if (!body.confirmRepurchase && ownershipCheckAllowed(ctx.request.ip)) {
+          const single = products.filter((p) => !allowsQuantity(p));
+          if (single.length) {
+            const owned = (await strapi.documents('api::entitlement.entitlement').findMany({
+              filters: { email: customer.email, product: { documentId: { $in: single.map((p) => p.documentId) } } },
+              populate: { product: { fields: ['documentId', 'title', 'slug'] } },
+            })) as any[];
+            if (owned.length) {
+              const titles = [...new Set(owned.map((e) => e.product?.title).filter(Boolean))];
+              throw new CheckoutError(`You've already bought ${titles.join(', ')} with this email.`, 409, {
+                code: 'ALREADY_OWNED',
+                products: owned.map((e) => ({ productId: e.product.documentId, slug: e.product.slug, title: e.product.title })),
+              });
+            }
+          }
+        }
         ctx.body = await createOrder(strapi, { type: 'product', customer, items });
         return;
       }
