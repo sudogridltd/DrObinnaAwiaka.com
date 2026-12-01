@@ -50,6 +50,12 @@ function getEnv(key: 'STRAPI_URL' | 'STRAPI_API_TOKEN', buildTimeFallback: strin
 const STRAPI_URL = getEnv('STRAPI_URL', import.meta.env.VITE_STRAPI_URL ?? 'http://localhost:1337');
 const STRAPI_API_TOKEN = getEnv('STRAPI_API_TOKEN', import.meta.env.VITE_STRAPI_API_TOKEN ?? '');
 
+// Server-side rendering talks to Strapi on the machine (STRAPI_INTERNAL_URL, set
+// by the PM2 config) instead of going out through nginx and back. URLs that end
+// up in the page (media, links) always use the public STRAPI_URL.
+const STRAPI_FETCH_URL =
+  (typeof window === 'undefined' && typeof process !== 'undefined' && process.env?.STRAPI_INTERNAL_URL) || STRAPI_URL;
+
 // ─────────────────────────────────────────────────────
 // Core fetch helper
 // ─────────────────────────────────────────────────────
@@ -58,7 +64,7 @@ async function fetchStrapi<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const url = `${STRAPI_URL}/api${path}`;
+  const url = `${STRAPI_FETCH_URL}/api${path}`;
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     ...(STRAPI_API_TOKEN ? { Authorization: `Bearer ${STRAPI_API_TOKEN}` } : {}),
@@ -431,9 +437,14 @@ export const strapiClient = {
   getCustomerById,
 };
 
-/** Full URL of a Strapi REST endpoint (e.g. strapiApiUrl('/checkout')). */
+/** Public URL of a Strapi REST endpoint — for links/images that end up in the page. */
 export function strapiApiUrl(path: string): string {
   return `${STRAPI_URL}/api${path}`;
+}
+
+/** URL to fetch a Strapi REST endpoint from here (internal address during SSR). */
+export function strapiFetchUrl(path: string): string {
+  return `${STRAPI_FETCH_URL}/api${path}`;
 }
 
 /** Helper: get the full URL for a Strapi media file */
