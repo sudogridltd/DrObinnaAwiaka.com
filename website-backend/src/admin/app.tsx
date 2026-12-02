@@ -138,6 +138,18 @@ export default {
     ]);
   },
   bootstrap(app: any) {
+    // Strapi 5's admin page has no <link rel="icon"> (config.head.favicon is
+    // ignored), so the browser falls back to /favicon.ico. Set the badge here.
+    try {
+      document.querySelectorAll('link[rel~="icon"]').forEach((l) => l.remove());
+      const link = document.createElement('link');
+      link.rel = 'icon';
+      link.type = 'image/png';
+      link.href = favicon;
+      document.head.appendChild(link);
+    } catch {
+      /* not in a browser */
+    }
     app.getPlugin('content-manager')?.apis?.addEditViewSidePanel([SharePanel]);
   },
 };

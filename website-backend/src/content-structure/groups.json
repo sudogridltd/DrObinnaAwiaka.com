@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "sections": {
+    "collectionTypes": {
+      "groups": [
+        {
+          "id": "bookings",
+          "name": "Bookings",
+          "parent": null,
+          "children": [
+            {
+              "type": "contentType",
+              "uid": "api::booking-submission.booking-submission"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::service.service"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::session-credit.session-credit"
+            }
+          ]
+        },
+        {
+          "id": "sales",
+          "name": "Sales",
+          "parent": null,
+          "children": [
+            {
+              "type": "contentType",
+              "uid": "api::order.order"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::customer.customer"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::entitlement.entitlement"
+            }
+          ]
+        },
+        {
+          "id": "shop",
+          "name": "Shop",
+          "parent": null,
+          "children": [
+            {
+              "type": "contentType",
+              "uid": "api::product.product"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::offer.offer"
+            }
+          ]
+        },
+        {
+          "id": "events",
+          "name": "Events & Xhale",
+          "parent": null,
+          "children": [
+            {
+              "type": "contentType",
+              "uid": "api::event.event"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::programme.programme"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::waitlist-entry.waitlist-entry"
+            }
+          ]
+        },
+        {
+          "id": "audience",
+          "name": "Audience",
+          "parent": null,
+          "children": [
+            {
+              "type": "contentType",
+              "uid": "api::newsletter-subscriber.newsletter-subscriber"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::lead-magnet.lead-magnet"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::contact-submission.contact-submission"
+            }
+          ]
+        },
+        {
+          "id": "website",
+          "name": "Website",
+          "parent": null,
+          "children": [
+            {
+              "type": "contentType",
+              "uid": "api::blog-post.blog-post"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::blog-category.blog-category"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::testimonial.testimonial"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::team-member.team-member"
+            }
+          ]
+        },
+        {
+          "id": "system",
+          "name": "System",
+          "parent": null,
+          "children": [
+            {
+              "type": "contentType",
+              "uid": "api::email-template.email-template"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::email-log.email-log"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::sms-log.sms-log"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::notification-queue.notification-queue"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::account-session.account-session"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::login-code.login-code"
+            },
+            {
+              "type": "contentType",
+              "uid": "plugin::users-permissions.user"
+            }
+          ]
+        }
+      ]
+    },
+    "singleTypes": {
+      "groups": [
+        {
+          "id": "pages",
+          "name": "Pages",
+          "parent": null,
+          "children": [
+            {
+              "type": "contentType",
+              "uid": "api::homepage.homepage"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::about-page.about-page"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::services-page.services-page"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::shop-page.shop-page"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::booking-page.booking-page"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::blog-page.blog-page"
+            },
+            {
+              "type": "contentType",
+              "uid": "api::contact-page.contact-page"
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "name": "Settings",
+          "parent": null,
+          "children": [
+            {
+              "type": "contentType",
+              "uid": "api::global.global"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
