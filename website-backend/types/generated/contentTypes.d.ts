@@ -1548,6 +1548,9 @@ export interface ApiOfferOffer extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     deliverables: Schema.Attribute.Component<'shared.text-item', true>;
+    delivers: Schema.Attribute.Enumeration<['session', 'product']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'session'>;
     headline: Schema.Attribute.String & Schema.Attribute.Required;
     limit: Schema.Attribute.Integer &
       Schema.Attribute.SetMinMax<
@@ -1682,7 +1685,7 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
       'api::product.product'
     >;
     category: Schema.Attribute.Enumeration<
-      ['course', 'ebook', 'bundle', 'resource']
+      ['course', 'ebook', 'resource', 'bundle', 'session']
     > &
       Schema.Attribute.Required;
     createdAt: Schema.Attribute.DateTime;
@@ -1811,7 +1814,12 @@ export interface ApiServiceService extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    depositAmount: Schema.Attribute.Decimal;
+    depositAmount: Schema.Attribute.Decimal &
+      Schema.Attribute.SetPluginOptions<{
+        'content-manager': {
+          visible: false;
+        };
+      }>;
     description: Schema.Attribute.Blocks;
     duration: Schema.Attribute.String;
     durationMinutes: Schema.Attribute.Integer &
@@ -1842,6 +1850,11 @@ export interface ApiServiceService extends Struct.CollectionTypeSchema {
     priceLabel: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     requiresDeposit: Schema.Attribute.Boolean &
+      Schema.Attribute.SetPluginOptions<{
+        'content-manager': {
+          visible: false;
+        };
+      }> &
       Schema.Attribute.DefaultTo<false>;
     seo: Schema.Attribute.Component<'shared.seo', false>;
     sessionType: Schema.Attribute.String &

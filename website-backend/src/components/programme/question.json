@@ -23,7 +23,17 @@
     },
     "options": {
       "type": "text",
-      "description": "For 'choice': one option per line"
+      "description": "For 'choice': one option per line",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "type"
+            },
+            "choice"
+          ]
+        }
+      }
     },
     "required": {
       "type": "boolean",

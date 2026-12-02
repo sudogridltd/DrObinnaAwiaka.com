@@ -51,7 +51,17 @@
       "type": "relation",
       "relation": "oneToOne",
       "target": "api::booking-submission.booking-submission",
-      "inversedBy": "sessionCredit"
+      "inversedBy": "sessionCredit",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "status"
+            },
+            "used"
+          ]
+        }
+      }
     },
     "expiresAt": {
       "type": "datetime"

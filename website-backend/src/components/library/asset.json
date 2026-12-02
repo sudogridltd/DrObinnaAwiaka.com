@@ -32,7 +32,17 @@
         "images",
         "videos",
         "audios"
-      ]
+      ],
+      "conditions": {
+        "visible": {
+          "!=": [
+            {
+              "var": "kind"
+            },
+            "link"
+          ]
+        }
+      }
     },
     "url": {
       "type": "string",
@@ -40,7 +50,20 @@
     },
     "durationMinutes": {
       "type": "integer",
-      "min": 0
+      "min": 0,
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "kind"
+            },
+            [
+              "audio",
+              "video"
+            ]
+          ]
+        }
+      }
     },
     "description": {
       "type": "text"

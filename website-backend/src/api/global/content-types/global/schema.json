@@ -23,13 +23,17 @@
       "type": "media",
       "multiple": false,
       "required": false,
-      "allowedTypes": ["images"]
+      "allowedTypes": [
+        "images"
+      ]
     },
     "favicon": {
       "type": "media",
       "multiple": false,
       "required": false,
-      "allowedTypes": ["images"]
+      "allowedTypes": [
+        "images"
+      ]
     },
     "defaultSeo": {
       "type": "component",
@@ -74,7 +78,17 @@
     },
     "announcementBar": {
       "type": "string",
-      "description": "Optional site-wide announcement banner text"
+      "description": "Optional site-wide announcement banner text",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "announcementBarEnabled"
+            },
+            true
+          ]
+        }
+      }
     },
     "announcementBarEnabled": {
       "type": "boolean",

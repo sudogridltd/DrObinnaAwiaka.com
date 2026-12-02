@@ -199,11 +199,23 @@ async function shopSampleContent(strapi: any) {
   strapi.log.info(`[migrations] shop sample content added to ${filled} product(s)`);
 }
 
+/** 2026-12: offers get an explicit "delivers" (session | product) from what they link to. */
+async function offerDelivers(strapi: any) {
+  const offers = (await strapi.db.query('api::offer.offer').findMany({ populate: ['service', 'product'] })) as any[];
+  for (const o of offers) {
+    if (o.delivers) continue;
+    const delivers = o.product && !o.service ? 'product' : 'session';
+    await strapi.db.query('api::offer.offer').update({ where: { id: o.id }, data: { delivers } });
+  }
+  strapi.log.info(`[migrations] offers: delivers set on ${offers.length} row(s)`);
+}
+
 const MIGRATIONS: Array<{ id: string; run: (strapi: any) => Promise<void> }> = [
   { id: '2026-12-01-naira-prices-and-bookable-services', run: nairaAndBookableServices },
   { id: '2026-12-01-publish-xhale-groups', run: publishXhaleGroups },
   { id: '2026-12-01-shop-sample-content', run: shopSampleContent },
   { id: '2026-12-01-library-access-for-past-orders', run: libraryAccessForPastOrders },
+  { id: '2026-12-02-offer-delivers', run: offerDelivers },
 ];
 
 export async function runDataMigrations(strapi: any) {

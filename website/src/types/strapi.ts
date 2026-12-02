@@ -383,7 +383,7 @@ export interface StrapiService {
   publishedAt?: string | null;
 }
 
-export type StrapiProductCategory = 'course' | 'ebook' | 'bundle' | 'resource';
+export type StrapiProductCategory = 'course' | 'ebook' | 'bundle' | 'resource' | 'session';
 
 export interface StrapiProduct {
   id: number;
