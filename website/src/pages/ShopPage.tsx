@@ -13,6 +13,7 @@ import {
   ArrowRight,
   X,
   Sparkles,
+  CalendarCheck,
 } from "lucide-react";
 import { IMAGES } from "@/lib/images";
 import { getStrapiMediaUrl } from "@/lib/strapi";
@@ -26,6 +27,7 @@ const CATEGORY_ICONS: Record<StrapiProductCategory, React.ElementType> = {
   ebook: BookOpen,
   bundle: Sparkles,
   resource: FileText,
+  session: CalendarCheck,
 };
 
 const PRODUCT_IMAGES: string[] = [
@@ -43,6 +45,7 @@ const categories = [
   { id: "ebook", label: "Ebooks" },
   { id: "resource", label: "Resources" },
   { id: "bundle", label: "Bundles" },
+  { id: "session", label: "Sessions" },
 ];
 
 /** Digital items: one per order. Session products (or ones switched on in Strapi) allow more. */

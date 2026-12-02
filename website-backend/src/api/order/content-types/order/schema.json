@@ -63,7 +63,20 @@
     "bookingSubmission": {
       "type": "relation",
       "relation": "oneToOne",
-      "target": "api::booking-submission.booking-submission"
+      "target": "api::booking-submission.booking-submission",
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "paymentType"
+            },
+            [
+              "booking",
+              "booking-deposit"
+            ]
+          ]
+        }
+      }
     },
     "orderNumber": {
       "type": "string",
@@ -102,22 +115,62 @@
     "event": {
       "type": "relation",
       "relation": "manyToOne",
-      "target": "api::event.event"
+      "target": "api::event.event",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "paymentType"
+            },
+            "event-ticket"
+          ]
+        }
+      }
     },
     "offer": {
       "type": "relation",
       "relation": "manyToOne",
-      "target": "api::offer.offer"
+      "target": "api::offer.offer",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "paymentType"
+            },
+            "offer"
+          ]
+        }
+      }
     },
     "parentOrderNumber": {
-      "type": "string"
+      "type": "string",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "paymentType"
+            },
+            "offer"
+          ]
+        }
+      }
     },
     "fulfilledAt": {
       "type": "datetime"
     },
     "registration": {
       "type": "json",
-      "description": "Answers to the programme's registration questions"
+      "description": "Answers to the programme's registration questions",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "paymentType"
+            },
+            "event-ticket"
+          ]
+        }
+      }
     }
   }
 }

@@ -69,11 +69,21 @@
     "requiresDeposit": {
       "type": "boolean",
       "default": false,
-      "description": "If enabled, clients must pay a deposit to confirm their booking"
+      "description": "If enabled, clients must pay a deposit to confirm their booking",
+      "pluginOptions": {
+        "content-manager": {
+          "visible": false
+        }
+      }
     },
     "depositAmount": {
       "type": "decimal",
-      "description": "Deposit amount in your payment currency (only used when Requires Deposit is on)"
+      "description": "Deposit amount in your payment currency (only used when Requires Deposit is on)",
+      "pluginOptions": {
+        "content-manager": {
+          "visible": false
+        }
+      }
     },
     "isFeatured": {
       "type": "boolean",
@@ -107,7 +117,17 @@
     "durationMinutes": {
       "type": "integer",
       "default": 60,
-      "min": 5
+      "min": 5,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "bookable"
+            },
+            true
+          ]
+        }
+      }
     },
     "bookable": {
       "type": "boolean",
