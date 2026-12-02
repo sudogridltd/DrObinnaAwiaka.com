@@ -2,6 +2,7 @@ import type { Core } from '@strapi/strapi';
 import runSeed from '../database/seeds/run-seed';
 import { setupPermissions } from './utils/permissions';
 import { runDataMigrations } from './utils/data-migrations';
+import { dashboardStats } from './services/dashboard-stats';
 import { notifySitemapRegenerate } from './utils/notify-sitemap';
 import { notifyWaitlistIfOpen } from './services/programmes';
 
@@ -33,6 +34,24 @@ export default {
   },
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    // Admin-only stats for the home screen widgets (src/admin/app.tsx).
+    // Registered as an admin route: only signed-in admin users can call it.
+    strapi.server.routes({
+      type: 'admin',
+      prefix: '/drob-dashboard',
+      routes: [
+        {
+          method: 'GET',
+          path: '/stats',
+          handler: async (ctx: any) => {
+            ctx.set('Cache-Control', 'no-store');
+            ctx.body = await dashboardStats(strapi, { fresh: ctx.query.fresh === '1' });
+          },
+          config: { policies: ['admin::isAuthenticatedAdmin'] },
+        },
+      ],
+    } as any);
+
     // 1. Auto-seed on startup when the database is empty
     try {
       await runSeed(strapi);

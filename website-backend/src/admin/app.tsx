@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import favicon from './extensions/favicon.png';
+import { Book, Calendar, ChartBubble, Mail, ShoppingCart, TrendUp } from '@strapi/icons';
 
 const backend = () => ((window as any).strapi?.backendURL as string | undefined) ?? '';
 
@@ -94,6 +95,27 @@ export default {
     head: {
       favicon,
     },
+    // the site's DO badge instead of the Strapi logo
+    auth: { logo: favicon },
+    menu: { logo: favicon },
+  },
+  register(app: any) {
+    // Business dashboard on the admin home screen (data: GET /drob-dashboard/stats)
+    const w = (id: string, title: string, icon: any, name: string, link?: { label: string; href: string }) => ({
+      id,
+      title: { id: `drob.widget.${id}`, defaultMessage: title },
+      icon,
+      component: async () => (await import('./widgets/widgets'))[name as 'RevenueWidget'],
+      ...(link ? { link: { label: { id: `drob.widget.${id}.link`, defaultMessage: link.label }, href: link.href } } : {}),
+    });
+    app.widgets?.register([
+      w('revenue', 'Revenue', TrendUp, 'RevenueWidget', { label: 'Orders', href: '/content-manager/collection-types/api::order.order' }),
+      w('sales', 'Best sellers', ShoppingCart, 'SalesWidget', { label: 'Products', href: '/content-manager/collection-types/api::product.product' }),
+      w('bookings', 'Sessions', Calendar, 'BookingsWidget', { label: 'Bookings', href: '/content-manager/collection-types/api::booking-submission.booking-submission' }),
+      w('events', 'Events & Xhale', ChartBubble, 'EventsWidget', { label: 'Programmes', href: '/content-manager/collection-types/api::programme.programme' }),
+      w('audience', 'Audience', Mail, 'AudienceWidget', { label: 'Subscribers', href: '/content-manager/collection-types/api::newsletter-subscriber.newsletter-subscriber' }),
+      w('library', 'Library & courses', Book, 'LibraryWidget'),
+    ]);
   },
   bootstrap(app: any) {
     app.getPlugin('content-manager')?.apis?.addEditViewSidePanel([SharePanel]);
