@@ -64,15 +64,45 @@
       "type": "string",
       "default": "No thanks"
     },
+    "delivers": {
+      "type": "enumeration",
+      "enum": [
+        "session",
+        "product"
+      ],
+      "default": "session",
+      "required": true,
+      "description": "What the buyer gets: a session to book, or a product in their library"
+    },
     "service": {
       "type": "relation",
       "relation": "manyToOne",
-      "target": "api::service.service"
+      "target": "api::service.service",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "delivers"
+            },
+            "session"
+          ]
+        }
+      }
     },
     "product": {
       "type": "relation",
       "relation": "manyToOne",
-      "target": "api::product.product"
+      "target": "api::product.product",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "delivers"
+            },
+            "product"
+          ]
+        }
+      }
     }
   }
 }

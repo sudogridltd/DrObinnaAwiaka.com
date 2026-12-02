@@ -318,12 +318,14 @@ export async function fulfilOrder(strapi: any, number: string, paystackData: any
     const of = order.offer;
     subject = `You're in: ${of.title}`;
     const buttons: MailBlock['buttons'] = [];
-    if (of.service) {
+    const givesSession = of.delivers !== 'product' && of.service;
+    const givesProduct = of.delivers !== 'session' && of.product;
+    if (givesSession) {
       const credit = await createSessionCredit(strapi, { service: of.service, customer, order: order.documentId });
       buttons.push({ label: 'Choose your time', url: credit.url });
     }
-    if (of.product?.downloadFile) buttons.push({ label: `Download: ${of.product.title}`, url: downloadUrl(number, order.accessToken, 'offer') });
-    if (of.product?.accessUrl) buttons.push({ label: `Open: ${of.product.title}`, url: of.product.accessUrl });
+    if (givesProduct && of.product?.downloadFile) buttons.push({ label: `Download: ${of.product.title}`, url: downloadUrl(number, order.accessToken, 'offer') });
+    if (givesProduct && of.product?.accessUrl) buttons.push({ label: `Open: ${of.product.title}`, url: of.product.accessUrl });
     blocks.push({
       paragraphs: [`Thank you — ${of.title} is confirmed.`],
       details: [['Order', number], ['Paid', formatNaira(order.total)]],
@@ -510,8 +512,8 @@ export async function orderView(strapi: any, order: any) {
     const of = order.offer;
     view.offer = {
       title: of.title,
-      download: paid && of.product?.downloadFile ? downloadUrl(order.orderNumber, order.accessToken, 'offer') : null,
-      accessUrl: paid ? of.product?.accessUrl || null : null,
+      download: paid && of.delivers !== 'session' && of.product?.downloadFile ? downloadUrl(order.orderNumber, order.accessToken, 'offer') : null,
+      accessUrl: paid && of.delivers !== 'session' ? of.product?.accessUrl || null : null,
     };
   }
 

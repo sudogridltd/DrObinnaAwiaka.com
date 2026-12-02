@@ -53,8 +53,10 @@ export async function grantProduct(
   const product = (await strapi.documents('api::product.product').findOne({
     documentId: productDocId,
     status: 'published',
-    populate: ['bundleItems'],
+    populate: ['bundleItems', 'grantsSession'],
   })) as any;
+  // session products give a booking credit, not something to open in the library
+  if (product?.category === 'session' || product?.grantsSession) return;
   await grant(strapi, email, productDocId, source, orderDocId, customerDocId);
   for (const item of product?.bundleItems ?? []) {
     await grant(strapi, email, item.documentId, 'bundle', orderDocId, customerDocId);
@@ -70,7 +72,7 @@ export async function grantForOrder(strapi: any, order: any, customerDocId?: str
       if (item.product?.documentId) await grantProduct(strapi, email, item.product.documentId, 'purchase', order.documentId, customerDocId);
     }
   }
-  if (order.paymentType === 'offer' && order.offer?.product?.documentId) {
+  if (order.paymentType === 'offer' && order.offer?.delivers !== 'session' && order.offer?.product?.documentId) {
     await grantProduct(strapi, email, order.offer.product.documentId, 'offer', order.documentId, customerDocId);
   }
 }

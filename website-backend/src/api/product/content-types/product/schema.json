@@ -26,8 +26,9 @@
       "enum": [
         "course",
         "ebook",
+        "resource",
         "bundle",
-        "resource"
+        "session"
       ],
       "required": true
     },
@@ -96,16 +97,54 @@
         "images",
         "videos",
         "audios"
-      ]
+      ],
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "category"
+            },
+            [
+              "ebook",
+              "resource"
+            ]
+          ]
+        }
+      }
     },
     "accessUrl": {
       "type": "string",
-      "private": true
+      "private": true,
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "category"
+            },
+            [
+              "course",
+              "ebook",
+              "resource"
+            ]
+          ]
+        }
+      }
     },
     "grantsSession": {
       "type": "relation",
       "relation": "manyToOne",
-      "target": "api::service.service"
+      "target": "api::service.service",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "category"
+            },
+            "session"
+          ]
+        }
+      },
+      "description": "The session the buyer books after paying (pay first, pick a time)"
     },
     "oneTimeOffer": {
       "type": "relation",
@@ -116,33 +155,93 @@
       "type": "component",
       "repeatable": true,
       "component": "course.module",
-      "private": true
+      "private": true,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "category"
+            },
+            "course"
+          ]
+        }
+      }
     },
     "assets": {
       "type": "component",
       "repeatable": true,
       "component": "library.asset",
-      "private": true
+      "private": true,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "category"
+            },
+            "resource"
+          ]
+        }
+      }
     },
     "bundleItems": {
       "type": "relation",
       "relation": "manyToMany",
       "target": "api::product.product",
-      "description": "For bundles: every product the bundle unlocks"
+      "description": "For bundles: every product the bundle unlocks",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "category"
+            },
+            "bundle"
+          ]
+        }
+      }
     },
     "readOnline": {
       "type": "boolean",
       "default": true,
-      "description": "Ebooks: let buyers read the PDF in the browser as well as download it"
+      "description": "Ebooks: let buyers read the PDF in the browser as well as download it",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "category"
+            },
+            "ebook"
+          ]
+        }
+      }
     },
     "libraryNote": {
       "type": "text",
-      "description": "Shown to buyers in their library (how to use this, what to do first)"
+      "description": "Shown to buyers in their library (how to use this, what to do first)",
+      "conditions": {
+        "visible": {
+          "!=": [
+            {
+              "var": "category"
+            },
+            "session"
+          ]
+        }
+      }
     },
     "allowMultiple": {
       "type": "boolean",
       "default": false,
-      "description": "Allow buying more than one in an order. Off for digital items (one copy is enough); products that grant a session always allow it."
+      "description": "Allow buying more than one in an order. Off for digital items (one copy is enough); products that grant a session always allow it.",
+      "conditions": {
+        "visible": {
+          "!=": [
+            {
+              "var": "category"
+            },
+            "session"
+          ]
+        }
+      }
     }
   }
 }
