@@ -36,7 +36,7 @@ server {
     }
 
     # Strapi: public API, media, admin panel and the admin's own API routes
-    location ~ ^/(api|uploads|admin|content-manager|content-type-builder|upload|i18n|users-permissions|email|content-releases|review-workflows|_health)(/|$) {
+    location ~ ^/(api|uploads|admin|content-manager|content-type-builder|upload|i18n|users-permissions|email|content-releases|review-workflows|drob-dashboard|_health)(/|$) {
         if ($host ~* ^(www|api)\.) { return 301 $scheme://drobinnaawiaka.com$request_uri; }
         proxy_pass         $api_backend;
         proxy_http_version 1.1;

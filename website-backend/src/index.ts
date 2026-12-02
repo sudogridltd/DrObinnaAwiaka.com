@@ -36,6 +36,7 @@ export default {
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
     // Admin-only stats for the home screen widgets (src/admin/app.tsx).
     // Registered as an admin route: only signed-in admin users can call it.
+    // nginx must proxy /drob-dashboard to Strapi (deploy/nginx/*.tpl).
     strapi.server.routes({
       type: 'admin',
       prefix: '/drob-dashboard',
