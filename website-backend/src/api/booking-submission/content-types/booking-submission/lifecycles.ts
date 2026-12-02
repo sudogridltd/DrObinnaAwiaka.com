@@ -12,14 +12,21 @@
 import { loadBookingSettings } from '../../../../services/availability';
 import { bookingSummary, sendBookingConfirmed } from '../../../../services/commerce';
 import { firstName, sendMail } from '../../../../services/mailer';
+import { fillBookingFromAdmin } from '../../../../services/admin-booking';
 
 const UID = 'api::booking-submission.booking-submission';
 
 export default {
+  async beforeCreate(event: any) {
+    await fillBookingFromAdmin(strapi, event.params?.data);
+  },
+
   async beforeUpdate(event: any) {
     const id = event.params?.where?.id;
-    if (!id || !event.params?.data?.status) return;
-    const previous = await strapi.db.query(UID).findOne({ where: { id }, select: ['status', 'startAt'] });
+    if (!id) return;
+    const previous = await strapi.db.query(UID).findOne({ where: { id }, select: ['status', 'startAt', 'endAt'] });
+    await fillBookingFromAdmin(strapi, event.params?.data, { startAt: previous?.startAt ?? null, endAt: previous?.endAt ?? null });
+    if (!event.params?.data?.status) return;
     event.state = { ...(event.state || {}), previousStatus: previous?.status, previousStart: previous?.startAt };
   },
 

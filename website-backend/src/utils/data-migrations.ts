@@ -210,12 +210,73 @@ async function offerDelivers(strapi: any) {
   strapi.log.info(`[migrations] offers: delivers set on ${offers.length} row(s)`);
 }
 
+
+/**
+ * Booking admin form: readable labels, and the fields in booking order —
+ * who, session type + service, the slot picker, then notes. Only touches
+ * the booking-submission form layout.
+ */
+async function bookingFormLayout(strapi: any) {
+  const uid = 'api::booking-submission.booking-submission';
+  const cts = strapi.plugin('content-manager').service('content-types');
+  const ct = strapi.getModel(uid);
+  const config = await cts.findConfiguration(ct);
+  const labels: Record<string, [string, string?]> = {
+    name: ['Name'],
+    email: ['Email'],
+    phone: ['Phone'],
+    status: ['Status'],
+    sessionType: ['Session type', 'Pick a service to link it and use its length and price, or type a new session type'],
+    service: ['Service', 'Set automatically from the session type'],
+    startAt: ['Session time'],
+    endAt: ['Ends at', 'Set automatically from the session time'],
+    amount: ['Amount (₦)', "Defaults to the service's price"],
+    preferredDate: ['Preferred date', 'Only on older requests that have no session time'],
+    preferredTime: ['Preferred time'],
+    goals: ['Goals'],
+    notes: ['Client notes'],
+    internalNotes: ['Internal notes'],
+  };
+  const metadatas = { ...config.metadatas };
+  for (const [field, [label, description]] of Object.entries(labels)) {
+    if (!metadatas[field]) continue;
+    metadatas[field] = {
+      ...metadatas[field],
+      edit: { ...metadatas[field].edit, label, ...(description ? { description } : {}) },
+      list: { ...metadatas[field].list, label },
+    };
+  }
+  const rows: Array<Array<[string, number]>> = [
+    [['name', 6], ['email', 6]],
+    [['phone', 6], ['status', 6]],
+    [['sessionType', 6], ['service', 6]],
+    [['startAt', 12]],
+    [['endAt', 6], ['amount', 6]],
+    [['preferredDate', 6], ['preferredTime', 6]],
+    [['goals', 6], ['notes', 6]],
+    [['internalNotes', 12]],
+  ];
+  const placed = new Set(rows.flat().map(([f]) => f));
+  // keep any other field the form already shows, after ours
+  const rest = (config.layouts?.edit ?? []).flat().filter((f: any) => f?.name && !placed.has(f.name));
+  const edit = [
+    ...rows.map((r) => r.filter(([f]) => ct.attributes[f]).map(([name, size]) => ({ name, size }))),
+    ...rest.map((f: any) => [{ name: f.name, size: f.size ?? 6 }]),
+  ].filter((r) => r.length);
+  await cts.updateConfiguration(ct, {
+    ...config,
+    metadatas,
+    layouts: { ...config.layouts, edit, list: ['id', 'name', 'sessionType', 'startAt', 'status'] },
+  });
+}
+
 const MIGRATIONS: Array<{ id: string; run: (strapi: any) => Promise<void> }> = [
   { id: '2026-12-01-naira-prices-and-bookable-services', run: nairaAndBookableServices },
   { id: '2026-12-01-publish-xhale-groups', run: publishXhaleGroups },
   { id: '2026-12-01-shop-sample-content', run: shopSampleContent },
   { id: '2026-12-01-library-access-for-past-orders', run: libraryAccessForPastOrders },
   { id: '2026-12-02-offer-delivers', run: offerDelivers },
+  { id: '2026-12-02-booking-form-layout', run: bookingFormLayout },
 ];
 
 export async function runDataMigrations(strapi: any) {

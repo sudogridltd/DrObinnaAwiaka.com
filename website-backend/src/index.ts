@@ -3,6 +3,8 @@ import runSeed from '../database/seeds/run-seed';
 import { setupPermissions } from './utils/permissions';
 import { runDataMigrations } from './utils/data-migrations';
 import { dashboardStats } from './services/dashboard-stats';
+import { bookingOptions, bookingSlots } from './services/admin-booking';
+import { patchContentManagerStatusField, patchContentManagerStatusOutput } from './utils/status-field-fix';
 import { notifySitemapRegenerate } from './utils/notify-sitemap';
 import { notifyWaitlistIfOpen } from './services/programmes';
 
@@ -17,6 +19,17 @@ const SITEMAP_TRIGGER_ACTIONS = new Set([
 
 export default {
   register({ strapi }: { strapi: Core.Strapi }) {
+    // Bookings, orders, … have their own `status` field; without this the
+    // admin rejects every save of them ("Invalid status").
+    patchContentManagerStatusField(strapi);
+
+    // Admin pickers for bookings (UI in src/admin/fields). Stored as plain
+    // string/datetime columns, so switching a field to them needs no migration.
+    strapi.customFields.register([
+      { name: 'session-type', type: 'string' },
+      { name: 'session-time', type: 'datetime' },
+    ] as any);
+
     (strapi as any).documents.use(async (ctx: any, next: () => Promise<unknown>) => {
       const result = await next();
       // Programme saved/published with registration open → email its waitlist
@@ -34,6 +47,8 @@ export default {
   },
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    patchContentManagerStatusOutput(strapi);
+
     // Admin-only stats for the home screen widgets (src/admin/app.tsx).
     // Registered as an admin route: only signed-in admin users can call it.
     // nginx must proxy /drob-dashboard to Strapi (deploy/nginx/*.tpl).
@@ -47,6 +62,26 @@ export default {
           handler: async (ctx: any) => {
             ctx.set('Cache-Control', 'no-store');
             ctx.body = await dashboardStats(strapi, { fresh: ctx.query.fresh === '1' });
+          },
+          config: { policies: ['admin::isAuthenticatedAdmin'] },
+        },
+        {
+          // Options for the booking "Session type" picker
+          method: 'GET',
+          path: '/booking-options',
+          handler: async (ctx: any) => {
+            ctx.set('Cache-Control', 'no-store');
+            ctx.body = await bookingOptions(strapi);
+          },
+          config: { policies: ['admin::isAuthenticatedAdmin'] },
+        },
+        {
+          // Open slots for the booking "Session time" picker
+          method: 'GET',
+          path: '/booking-slots',
+          handler: async (ctx: any) => {
+            ctx.set('Cache-Control', 'no-store');
+            ctx.body = await bookingSlots(strapi, ctx.query);
           },
           config: { policies: ['admin::isAuthenticatedAdmin'] },
         },

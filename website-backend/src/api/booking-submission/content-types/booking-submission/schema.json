@@ -24,14 +24,35 @@
       "type": "string"
     },
     "sessionType": {
-      "type": "string",
+      "type": "customField",
+      "customField": "global::session-type",
       "required": true
     },
     "preferredDate": {
-      "type": "date"
+      "type": "date",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "startAt"
+            },
+            null
+          ]
+        }
+      }
     },
     "preferredTime": {
-      "type": "string"
+      "type": "string",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "startAt"
+            },
+            null
+          ]
+        }
+      }
     },
     "goals": {
       "type": "text"
@@ -54,7 +75,7 @@
     },
     "internalNotes": {
       "type": "text",
-      "description": "Your private notes about this booking — not visible to the client"
+      "description": "Your private notes about this booking \u2014 not visible to the client"
     },
     "customer": {
       "type": "relation",
@@ -81,10 +102,12 @@
       "target": "api::service.service"
     },
     "startAt": {
-      "type": "datetime"
+      "type": "customField",
+      "customField": "global::session-time"
     },
     "endAt": {
-      "type": "datetime"
+      "type": "datetime",
+      "description": "Filled in from the session time and the service's length"
     },
     "amount": {
       "type": "decimal"
