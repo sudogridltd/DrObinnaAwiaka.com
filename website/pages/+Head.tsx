@@ -14,8 +14,12 @@ export default function Head() {
         name="keywords"
         content="life coaching, personal development, transformation, mindset coaching, executive coaching, Dr Obinna Awiaka, life coach, online courses, self-improvement, workshops"
       />
+      {/* .ico for browsers and tools that ask for /favicon.ico, PNG for those without SVG icons */}
+      <link rel="icon" href="/favicon.ico" sizes="48x48" />
       <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+      <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+      <link rel="manifest" href="/site.webmanifest" />
       <meta name="theme-color" content="#0d9488" />
 
       {/* Default OG / Twitter */}

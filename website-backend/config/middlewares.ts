@@ -20,7 +20,6 @@ const config: Core.Config.Middlewares = [
   {
     name: 'strapi::cors',
     config: {
-      enabled: true,
       // explicit list: browsers ignore '*' when credentials are allowed
       headers: ['Content-Type', 'Authorization', 'Accept', 'Origin', 'Range'],
       // the library sign-in cookie is sent with fetch(..., { credentials: 'include' })
