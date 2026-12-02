@@ -100,6 +100,26 @@ export default {
     menu: { logo: favicon },
   },
   register(app: any) {
+    // Booking form pickers (server side: src/index.ts + services/admin-booking.ts)
+    app.customFields.register([
+      {
+        name: 'session-type',
+        type: 'string',
+        intlLabel: { id: 'drob.field.session-type', defaultMessage: 'Session type' },
+        intlDescription: { id: 'drob.field.session-type.desc', defaultMessage: 'Choose a service or type a new session type' },
+        icon: Calendar,
+        components: { Input: async () => import('./fields/SessionTypeInput') },
+      },
+      {
+        name: 'session-time',
+        type: 'datetime',
+        intlLabel: { id: 'drob.field.session-time', defaultMessage: 'Session time' },
+        intlDescription: { id: 'drob.field.session-time.desc', defaultMessage: 'Pick an open slot (same rules as the website)' },
+        icon: Calendar,
+        components: { Input: async () => import('./fields/SessionTimeInput') },
+      },
+    ]);
+
     // Business dashboard on the admin home screen (data: GET /drob-dashboard/stats)
     const w = (id: string, title: string, icon: any, name: string, link?: { label: string; href: string }) => ({
       id,
